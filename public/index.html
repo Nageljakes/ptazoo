@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#2d6a4f">
+  <meta name="description" content="Interactive Pretoria Zoo (National Zoological Garden) map, day-tracking checklist, species bingo, routes, golf cart timer, and live family sync.">
+  <title>Pretoria Zoo — Interactive Day Tracker Map</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell" data-active-tab="map">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <img src="/assets/icon.svg" alt="" class="brand-icon" width="34" height="34">
+        <div class="brand-text">
+          <h1 class="brand-title">Pretoria Zoo</h1>
+          <p class="brand-subtitle" id="trip-subtitle">Day Tracker &amp; Interactive Map</p>
+        </div>
+      </div>
+
+      <div class="header-progress" aria-live="polite">
+        <div class="progress-ring-wrap" title="Exhibits visited today">
+          <svg class="progress-ring" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+            <circle class="progress-ring-bg" cx="18" cy="18" r="15.5"></circle>
+            <circle class="progress-ring-fill" id="header-progress-circle" cx="18" cy="18" r="15.5" stroke-dasharray="97.39" stroke-dashoffset="97.39"></circle>
+          </svg>
+          <span class="progress-ring-label" id="header-progress-pct">0%</span>
+        </div>
+        <div class="progress-meta">
+          <strong id="header-visited-count">0 / 0</strong>
+          <span id="header-species-count">0 species</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-chip" id="btn-sync" title="Family group live sync &amp; sharing">
+          <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
+          <span id="sync-label">Sync</span>
+        </button>
+        <button type="button" class="btn btn-chip" id="btn-recap" title="Generate day recap card">Recap</button>
+        <button type="button" class="btn btn-icon" id="btn-theme" aria-label="Toggle color theme" title="Theme: Auto / Light / Dark">🌓</button>
+      </div>
+    </header>
+
+    <!-- Desktop Sidebar / Mobile Tabbed Panel -->
+    <aside class="side-panel" id="side-panel" aria-label="Zoo day planner and tracker">
+      <!-- Desktop Tab Switcher -->
+      <nav class="side-tabs" aria-label="Tracker sections">
+        <button type="button" class="tab-btn is-active" data-tab="checklist">Checklist</button>
+        <button type="button" class="tab-btn" data-tab="species">Bingo</button>
+        <button type="button" class="tab-btn" data-tab="timeline">Timeline</button>
+        <button type="button" class="tab-btn" data-tab="info">Info</button>
+      </nav>
+
+      <!-- Checklist Pane -->
+      <section class="pane is-active" id="pane-checklist" aria-label="Exhibits checklist">
+        <div class="pane-controls">
+          <label class="visually-hidden" for="place-search">Search exhibits or animals</label>
+          <input type="search" id="place-search" class="search-input" placeholder="Search lions, aquarium, toilets…" autocomplete="off">
+          <div class="filter-pills" id="status-filter-pills">
+            <button type="button" class="pill is-active" data-filter="all">All</button>
+            <button type="button" class="pill" data-filter="unvisited">To Visit</button>
+            <button type="button" class="pill" data-filter="starred">Must-See ⭐</button>
+            <button type="button" class="pill" data-filter="visited">Visited ✓</button>
+          </div>
+          <label class="route-row" for="route-select-side">
+            <span>Route overlay</span>
+            <select id="route-select-side" class="select-input">
+              <option value="none">No route overlay</option>
+              <option value="classic">Classic Full Loop (4–5h)</option>
+              <option value="golf-cart">Golf Cart Explorer (2h)</option>
+              <option value="flat-family">Stroller &amp; Flat Loop (2.5h)</option>
+              <option value="express">90m Top Highlights</option>
+            </select>
+          </label>
+        </div>
+        <div class="list-scroll" id="place-list" role="list"></div>
+      </section>
+
+      <!-- Species Bingo Pane -->
+      <section class="pane" id="pane-species" aria-label="Key Species Bingo checklist">
+        <div class="pane-controls">
+          <div class="bingo-summary">
+            <div>
+              <strong>Key Species Bingo</strong>
+              <span id="species-summary-text">0 / 60 spotted</span>
+            </div>
+            <progress id="species-progress" max="60" value="0">0%</progress>
+          </div>
+          <label class="visually-hidden" for="species-search">Search species</label>
+          <input type="search" id="species-search" class="search-input" placeholder="Search cheetah, flamingo, cobra…" autocomplete="off">
+        </div>
+        <div class="list-scroll" id="species-list"></div>
+      </section>
+
+      <!-- Timeline & Golf Cart Timer Pane -->
+      <section class="pane" id="pane-timeline" aria-label="Timeline and Golf Cart timer">
+        <div class="list-scroll pane-padded">
+          <div class="card timer-card" id="timer-card">
+            <div class="card-head">
+              <h2>Golf Cart Return Timer</h2>
+              <span class="badge" id="timer-badge">Idle</span>
+            </div>
+            <p class="timer-display" id="timer-display">00:00</p>
+            <p class="muted-small" id="timer-hint">Start a countdown when you pick up your cart at Main Entrance (C2).</p>
+            <div class="timer-actions">
+              <button type="button" class="btn btn-sm" data-timer-min="60">60m</button>
+              <button type="button" class="btn btn-sm" data-timer-min="90">90m</button>
+              <button type="button" class="btn btn-sm" data-timer-min="120">2h</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-timer-stop">Reset</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Log a Moment</h2>
+              <span class="muted-small" id="trip-elapsed">—</span>
+            </div>
+            <form id="moment-form" class="moment-form">
+              <label class="visually-hidden" for="moment-input">Add moment note</label>
+              <input type="text" id="moment-input" class="search-input" placeholder="e.g. Ice cream by Flamingo café!" maxlength="140" required>
+              <button type="submit" class="btn btn-primary btn-sm">Log</button>
+            </form>
+            <div class="quick-moments">
+              <button type="button" class="pill" data-quick-moment="Hired a golf cart at Boom St">🛺 Cart</button>
+              <button type="button" class="pill" data-quick-moment="Lunch &amp; water break">🥪 Lunch</button>
+              <button type="button" class="pill" data-quick-moment="Ice cream stop">🍦 Ice cream</button>
+              <button type="button" class="pill" data-quick-moment="Group photo time">📸 Photo</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Today's Timeline</h2>
+              <span class="muted-small" id="timeline-count">0 entries</span>
+            </div>
+            <ol class="timeline-list" id="timeline-list"></ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- Info Pane -->
+      <section class="pane" id="pane-info" aria-label="Pretoria Zoo visitor info">
+        <div class="list-scroll pane-padded">
+          <div class="card">
+            <h2>Visitor Essentials</h2>
+            <p class="info-line"><strong>Address:</strong> <span id="info-address"></span></p>
+            <p class="info-line"><strong>Hours:</strong> <span id="info-hours"></span></p>
+            <div class="price-list" id="info-prices"></div>
+          </div>
+
+          <div class="card">
+            <h2>Day-Out Tips</h2>
+            <ul class="tips-list" id="info-tips"></ul>
+          </div>
+
+          <div class="card">
+            <h2>Sign Board Photo</h2>
+            <p class="muted-small">Reference the original map board photograph you uploaded.</p>
+            <button type="button" class="btn btn-secondary" id="btn-open-sign">View Full Sign Photo</button>
+          </div>
+
+          <div class="card danger-zone">
+            <h2>Trip Controls</h2>
+            <label class="field-label" for="trip-name-input">Trip Title</label>
+            <input type="text" id="trip-name-input" class="search-input" maxlength="60" placeholder="Our Pretoria Zoo Day">
+            <div class="trip-control-btns">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-export-json">Export JSON</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btn-reset-day">Reset Day</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Main Interactive Map Stage -->
+    <main class="map-region" aria-label="Interactive Pretoria Zoo map">
+      <!-- Category Quick-Filter Bar -->
+      <div class="map-filter-bar" role="region" aria-label="Map category filters">
+        <div class="chip-scroll" id="category-chips">
+          <button type="button" class="pill is-active" data-cat="all">All</button>
+          <button type="button" class="pill" data-cat="big-cats">🦁 Big Cats</button>
+          <button type="button" class="pill" data-cat="apes-primates">🦍 Apes</button>
+          <button type="button" class="pill" data-cat="large-mammals">🐘 Mammals</button>
+          <button type="button" class="pill" data-cat="aquarium-reptiles">🦈 Aquarium &amp; Reptiles</button>
+          <button type="button" class="pill" data-cat="birds-marine">🐧 Birds &amp; Seals</button>
+          <button type="button" class="pill" data-cat="australia-farm">🦘 Kids &amp; Farm</button>
+          <button type="button" class="pill" data-cat="food-picnic">🍴 Food &amp; Picnic</button>
+          <button type="button" class="pill" data-cat="facilities">🚻 Toilets &amp; Aid</button>
+        </div>
+      </div>
+
+      <!-- Pan / Zoom SVG Stage -->
+      <div class="map-stage" id="map-stage" tabindex="0" aria-label="Pinch, scroll, or drag to explore Pretoria Zoo map">
+        <svg id="zoo-svg" viewBox="96 188 580 444" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive map of Pretoria Zoo">
+          <defs>
+            <pattern id="water-stripes" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+              <path d="M0 6 Q3 4 6 6 T12 6" fill="none" stroke="#ffffff" stroke-width="0.9" opacity="0.35"/>
+            </pattern>
+            <filter id="pin-shadow" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="0" dy="1.4" stdDeviation="1.2" flood-color="#0f172a" flood-opacity="0.38"/>
+            </filter>
+          </defs>
+
+          <!-- Background Sign Photo Layer (opacity controlled by layer switcher) -->
+          <g id="layer-photo">
+            <image href="/assets/zoo-sign.jpg" x="0" y="0" width="1024" height="768" preserveAspectRatio="none"/>
+          </g>
+
+          <!-- Illustrated Vector Map Layer -->
+          <g id="layer-vector"></g>
+
+          <!-- Grid Lines & Coordinate Labels (A1–C4) -->
+          <g id="layer-grid" pointer-events="none"></g>
+
+          <!-- Route Overlay Layer -->
+          <g id="layer-route" pointer-events="none"></g>
+
+          <!-- Live Group / GPS Marker Layer -->
+          <g id="layer-markers" pointer-events="none"></g>
+
+          <!-- Interactive Pins Layer -->
+          <g id="layer-pins"></g>
+        </svg>
+
+        <!-- Layer Switcher (top-left floating) -->
+        <div class="map-layers" role="group" aria-label="Map background layer">
+          <button type="button" class="layer-btn is-active" data-layer="vector">Vector</button>
+          <button type="button" class="layer-btn" data-layer="hybrid">Hybrid</button>
+          <button type="button" class="layer-btn" data-layer="photo">Photo</button>
+          <button type="button" class="layer-btn" data-layer="board">Full Board</button>
+        </div>
+
+        <!-- Zoom & Location Controls (bottom-right floating) -->
+        <div class="map-controls" role="group" aria-label="Map zoom and location controls">
+          <button type="button" class="ctrl-btn" id="btn-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" class="ctrl-btn" id="btn-zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+          <button type="button" class="ctrl-btn" id="btn-fit" aria-label="Reset map view" title="Fit map">⊞</button>
+          <button type="button" class="ctrl-btn" id="btn-you-here" aria-label="Jump to You Are Here sign board" title="Sign Board (You Are Here)">🧭</button>
+          <button type="button" class="ctrl-btn" id="btn-gps" aria-label="Locate me using GPS" title="Find me (GPS)">◎</button>
+        </div>
+
+        <!-- Compact Route Summary Pill (shown when route active) -->
+        <div class="route-banner" id="route-banner" hidden>
+          <span class="route-swatch" id="route-banner-swatch"></span>
+          <div class="route-banner-text">
+            <strong id="route-banner-name"></strong>
+            <span id="route-banner-meta"></span>
+          </div>
+          <button type="button" class="btn-tiny-close" id="btn-route-clear" aria-label="Hide route">×</button>
+        </div>
+
+        <!-- Mini Legend Toggle (bottom-left floating) -->
+        <div class="map-legend-wrap">
+          <button type="button" class="legend-toggle" id="btn-legend" aria-expanded="false" aria-controls="map-legend-box">Legend</button>
+          <div class="legend-box" id="map-legend-box" hidden>
+            <div class="legend-item"><span class="lg-line lg-cart"></span> Golf Cart Route</div>
+            <div class="legend-item"><span class="lg-line lg-walk"></span> Pedestrian Path</div>
+            <div class="legend-item"><span class="lg-line lg-cable"></span> Cableway</div>
+            <div class="legend-item"><span class="lg-dot lg-visited"></span> Visited ✓</div>
+            <div class="legend-item"><span class="lg-dot lg-star"></span> Must-See ⭐</div>
+            <div class="legend-item"><span class="lg-dot lg-group"></span> Our Current Spot</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast Notification -->
+      <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-nav" aria-label="Main navigation">
+      <button type="button" class="mnav-btn is-active" data-tab="map">
+        <span aria-hidden="true">🗺️</span><span>Map</span>
+      </button>
+      <button type="button" class="mnav-btn" data-tab="checklist">
+        <span aria-hidden="true">✅</span><span>List</span>
+      </button>
+      <button type="button" class="mnav-btn" data-tab="species">
+        <span aria-hidden="true">🎯</span><span>Bingo</span>
+      </button>
+      <button type="button" class="mnav-btn" data-tab="timeline">
+        <span aria-hidden="true">⏱️</span><span>Day</span>
+      </button>
+      <button type="button" class="mnav-btn" data-tab="info">
+        <span aria-hidden="true">ℹ️</span><span>Info</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- Native Accessible Modal Dialogs (closedby="any" + JS fallback)        -->
+  <!-- ===================================================================== -->
+
+  <!-- 1. Place Detail & Check-In Dialog -->
+  <dialog id="place-dialog" closedby="any" aria-labelledby="pd-title">
+    <div class="dialog-header">
+      <div class="pd-head-meta">
+        <span class="pd-icon" id="pd-icon" aria-hidden="true">🦁</span>
+        <div>
+          <span class="badge" id="pd-grid">A2</span>
+          <span class="badge badge-subtle" id="pd-access">Flat Access</span>
+          <h1 id="pd-title">Exhibit Name</h1>
+        </div>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="dialog-close" aria-label="Close exhibit details">×</button>
+      </form>
+    </div>
+
+    <div class="dialog-body">
+      <div class="pd-primary-actions">
+        <button type="button" class="btn btn-primary btn-lg" id="pd-toggle-visited" autofocus>Mark Visited ✓</button>
+        <button type="button" class="btn btn-secondary" id="pd-toggle-star">☆ Must-See</button>
+      </div>
+
+      <p class="pd-summary" id="pd-summary"></p>
+      <p class="pd-tip" id="pd-tip"></p>
+
+      <div id="pd-species-wrap" class="pd-section">
+        <h2>Species Here</h2>
+        <div class="pd-species-chips" id="pd-species-chips"></div>
+      </div>
+
+      <div class="pd-section">
+        <h2>Sighting Status</h2>
+        <div class="pd-tags" id="pd-tags"></div>
+      </div>
+
+      <div class="pd-section pd-rating-row">
+        <span>Rating</span>
+        <div class="star-picker" id="pd-stars" role="group" aria-label="Rate this exhibit"></div>
+      </div>
+
+      <div class="pd-section">
+        <label class="field-label" for="pd-note">Memory / Note</label>
+        <textarea id="pd-note" class="note-input" rows="2" maxlength="300" placeholder="e.g. Baby elephant splashed in the water!"></textarea>
+      </div>
+
+      <div class="pd-section">
+        <button type="button" class="btn btn-outline btn-full" id="pd-set-current">📍 Set as Our Current Spot</button>
+      </div>
+
+      <div class="pd-section">
+        <h2>Nearest Stops From Here</h2>
+        <div class="nearby-list" id="pd-nearby"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 2. Family Group Sync & Share Dialog -->
+  <dialog id="share-dialog" closedby="any" aria-labelledby="sd-title">
+    <div class="dialog-header">
+      <h1 id="sd-title">Family Group Sync &amp; Share</h1>
+      <form method="dialog">
+        <button type="submit" class="dialog-close" aria-label="Close sync dialog">×</button>
+      </form>
+    </div>
+
+    <div class="dialog-body">
+      <p class="muted-small">Everyone works offline with local saving. Connect a shared Trip Code to sync check-ins, sightings, and moments live across family phones!</p>
+
+      <div class="sync-status-box" id="sync-status-box">
+        <strong id="sync-status-heading">Local Only (Not Syncing)</strong>
+        <span id="sync-status-detail">Create or join a trip code below.</span>
+      </div>
+
+      <div class="pd-section" id="sync-active-controls" hidden>
+        <label class="field-label">Your Live Trip Link</label>
+        <div class="copy-row">
+          <input type="text" id="sync-share-url" class="search-input" readonly>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-copy-sync-url">Copy</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-native-share">Share</button>
+        </div>
+        <div class="sync-meta-actions">
+          <button type="button" class="btn btn-sm btn-secondary" id="btn-sync-now">Sync Now</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="btn-leave-sync">Disconnect</button>
+        </div>
+      </div>
+
+      <div class="pd-section">
+        <button type="button" class="btn btn-primary btn-full" id="btn-create-trip">✨ Start New Shared Trip Code</button>
+      </div>
+
+      <form id="join-trip-form" class="pd-section join-form">
+        <label class="field-label" for="join-code-input">Join Existing Trip Code</label>
+        <div class="copy-row">
+          <input type="text" id="join-code-input" class="search-input code-input" placeholder="e.g. ZOO26A" minlength="4" maxlength="16" pattern="[A-Za-z0-9]{4,16}" required>
+          <button type="submit" class="btn btn-secondary btn-sm">Join</button>
+        </div>
+      </form>
+
+      <div class="pd-section divider-top">
+        <h2>Zero-Server Snapshot Link</h2>
+        <p class="muted-small">Sends a read-only copy of your current progress packed right inside the URL.</p>
+        <button type="button" class="btn btn-outline btn-full" id="btn-copy-snapshot">Copy Snapshot Link</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 3. Day Recap Postcard Dialog -->
+  <dialog id="recap-dialog" closedby="any" aria-labelledby="rd-title">
+    <div class="dialog-header">
+      <h1 id="rd-title">Your Pretoria Zoo Recap</h1>
+      <form method="dialog">
+        <button type="submit" class="dialog-close" aria-label="Close recap dialog">×</button>
+      </form>
+    </div>
+
+    <div class="dialog-body recap-body">
+      <canvas id="recap-canvas" width="1080" height="1350" class="recap-canvas" aria-label="Generated Pretoria Zoo day recap postcard"></canvas>
+      <div class="recap-actions">
+        <button type="button" class="btn btn-primary" id="btn-download-recap">Download PNG Card</button>
+        <button type="button" class="btn btn-secondary" id="btn-copy-whatsapp">Copy WhatsApp Text</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 4. Full Sign Board Lightbox Dialog -->
+  <dialog id="sign-dialog" closedby="any" aria-labelledby="sg-title" class="sign-dialog">
+    <div class="dialog-header">
+      <h1 id="sg-title">Original Zoo Sign Board Photo</h1>
+      <form method="dialog">
+        <button type="submit" class="dialog-close" aria-label="Close sign photo">×</button>
+      </form>
+    </div>
+    <div class="dialog-body">
+      <img src="/assets/zoo-sign.jpg" alt="Physical map board photograph of the National Zoological Garden in Pretoria showing grid A1 to C4, species key, and Boom Street entrance" class="sign-full-img">
+    </div>
+  </dialog>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
