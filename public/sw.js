@@ -1,13 +1,13 @@
-const CACHE_NAME = "ptazoo-shell-v1";
+const CACHE_NAME = "ptazoo-shell-v2";
 const SHELL_ASSETS = [
-  "/",
-  "/index.html",
-  "/styles.css",
-  "/data.js",
-  "/app.js",
-  "/manifest.webmanifest",
-  "/assets/icon.svg",
-  "/assets/zoo-sign.jpg",
+  "./",
+  "./index.html",
+  "./styles.css",
+  "./data.js",
+  "./app.js",
+  "./manifest.webmanifest",
+  "./assets/icon.svg",
+  "./assets/zoo-sign.jpg",
 ];
 
 self.addEventListener("install", (event) => {
@@ -35,7 +35,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname.includes("/api/")) return;
 
   // Cache-first with background refresh for static assets
   event.respondWith(
@@ -48,7 +48,7 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         })
-        .catch(() => cached || caches.match("/index.html"));
+        .catch(() => cached || caches.match("./index.html"));
 
       return cached || fetchPromise;
     })

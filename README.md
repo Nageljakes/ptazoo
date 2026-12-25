@@ -2,7 +2,8 @@
 
 An interactive, offline-ready mobile web app (PWA) for exploring and tracking a day at the **National Zoological Garden of South Africa (Pretoria Zoo)** on Boom Street.
 
-**Live Website:** <https://ptazoo.jaxtech.workers.dev> (static origin mirror: <https://ptazoo-jaxtech.web.app>)
+**Live Website (GitHub Pages):** <https://nageljakes.github.io/ptazoo/>  
+*(Live family sync API powered by Cloudflare Workers KV at <https://ptazoo.jaxtech.workers.dev>; Firebase Hosting mirror at <https://ptazoo-jaxtech.web.app>)*
 
 ## Features
 

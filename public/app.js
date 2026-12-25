@@ -8,7 +8,7 @@ import {
   KEY_SPECIES,
   ZOO_INFO,
   gpsToMap,
-} from "/data.js";
+} from "./data.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const STORAGE_KEY = "ptazoo_day_state_v1";
@@ -1707,7 +1707,8 @@ function drawRecapCard() {
   // Footer
   ctx.fillStyle = "#54635a";
   ctx.font = "600 24px system-ui, sans-serif";
-  ctx.fillText("Made with Pretoria Zoo Day Tracker · ptazoo.jaxtech.workers.dev", 70, H - 56);
+  const hostPath = `${window.location.host}${window.location.pathname}`.replace(/\/$/, "");
+  ctx.fillText(`Made with Pretoria Zoo Day Tracker · ${hostPath}`, 70, H - 56);
 }
 
 function buildWhatsAppSummary() {
@@ -1726,7 +1727,7 @@ function buildWhatsAppSummary() {
         .join(", ")}${visitedList.length > 10 ? ` +${visitedList.length - 10} more` : ""}`
     );
   }
-  lines.push(`🗺️ Track live: ${window.location.origin}${ui.tripCode ? `?trip=${ui.tripCode}` : ""}`);
+  lines.push(`🗺️ Track live: ${window.location.origin}${window.location.pathname}${ui.tripCode ? `?trip=${ui.tripCode}` : ""}`);
   return lines.join("\n");
 }
 
@@ -2060,7 +2061,7 @@ function init() {
 
   // Register offline Service Worker
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("/sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
 }
 

@@ -7,16 +7,16 @@
   <meta name="theme-color" content="#2d6a4f">
   <meta name="description" content="Interactive Pretoria Zoo (National Zoological Garden) map, day-tracking checklist, species bingo, routes, golf cart timer, and live family sync.">
   <title>Pretoria Zoo — Interactive Day Tracker Map</title>
-  <link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <div class="app-shell" data-active-tab="map">
     <!-- Top Header -->
     <header class="app-header">
       <div class="brand">
-        <img src="/assets/icon.svg" alt="" class="brand-icon" width="34" height="34">
+        <img src="./assets/icon.svg" alt="" class="brand-icon" width="34" height="34">
         <div class="brand-text">
           <h1 class="brand-title">Pretoria Zoo</h1>
           <p class="brand-subtitle" id="trip-subtitle">Day Tracker &amp; Interactive Map</p>
@@ -209,7 +209,7 @@
 
           <!-- Background Sign Photo Layer (opacity controlled by layer switcher) -->
           <g id="layer-photo">
-            <image href="/assets/zoo-sign.jpg" x="0" y="0" width="1024" height="768" preserveAspectRatio="none"/>
+            <image href="./assets/zoo-sign.jpg" x="0" y="0" width="1024" height="768" preserveAspectRatio="none"/>
           </g>
 
           <!-- Illustrated Vector Map Layer -->
@@ -430,10 +430,10 @@
       </form>
     </div>
     <div class="dialog-body">
-      <img src="/assets/zoo-sign.jpg" alt="Physical map board photograph of the National Zoological Garden in Pretoria showing grid A1 to C4, species key, and Boom Street entrance" class="sign-full-img">
+      <img src="./assets/zoo-sign.jpg" alt="Physical map board photograph of the National Zoological Garden in Pretoria showing grid A1 to C4, species key, and Boom Street entrance" class="sign-full-img">
     </div>
   </dialog>
 
-  <script type="module" src="/app.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

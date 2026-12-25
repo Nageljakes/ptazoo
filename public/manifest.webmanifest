@@ -2,13 +2,14 @@
   "name": "Pretoria Zoo Day Tracker",
   "short_name": "PTA Zoo",
   "description": "Interactive Pretoria Zoo (National Zoological Garden) map, species bingo, routes, golf cart timer, and live family day tracker.",
-  "start_url": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f6f1e7",
   "theme_color": "#2d6a4f",
   "icons": [
     {
-      "src": "/assets/icon.svg",
+      "src": "./assets/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
