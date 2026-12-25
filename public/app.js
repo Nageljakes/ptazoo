@@ -284,13 +284,25 @@ function renderVectorLayer() {
   const g = document.getElementById("layer-vector");
   g.replaceChildren();
 
-  // Warm cream canvas base
+  // Seamless full-screen background canvas extending beyond all viewport aspect ratios
+  g.appendChild(
+    svgEl("rect", {
+      x: -1200,
+      y: -1200,
+      width: 4000,
+      height: 3600,
+      fill: "#EFE9DC",
+    })
+  );
+
+  // Park grounds base card
   g.appendChild(
     svgEl("rect", {
       x: 96,
       y: 188,
       width: 580,
       height: 444,
+      rx: 12,
       fill: "#FAF6EE",
     })
   );
@@ -579,22 +591,22 @@ function applyLayerMode(mode) {
     photo.style.opacity = "0";
     vector.style.opacity = "1";
     grid.style.opacity = "1";
-    setViewBox(MAP_CONFIG.defaultViewBox);
+    fitMapToScreen(false);
   } else if (mode === "hybrid") {
     photo.style.opacity = "0.52";
     vector.style.opacity = "0.50";
     grid.style.opacity = "0.9";
-    setViewBox(MAP_CONFIG.defaultViewBox);
+    fitMapToScreen(false);
   } else if (mode === "photo") {
     photo.style.opacity = "1";
     vector.style.opacity = "0";
     grid.style.opacity = "0.35";
-    setViewBox(MAP_CONFIG.defaultViewBox);
+    fitMapToScreen(false);
   } else if (mode === "board") {
     photo.style.opacity = "1";
     vector.style.opacity = "0";
     grid.style.opacity = "0";
-    setViewBox(MAP_CONFIG.fullBoardViewBox);
+    fitMapToScreen(false);
   }
 }
 
@@ -913,30 +925,66 @@ const panState = {
   lastTapTime: 0,
 };
 
-function clampView(v) {
-  const maxW = ui.layer === "board" ? MAP_CONFIG.width : MAP_CONFIG.defaultViewBox.w * 1.18;
-  const maxH = ui.layer === "board" ? MAP_CONFIG.height : MAP_CONFIG.defaultViewBox.h * 1.18;
-  const minW = 140;
-  const aspect = MAP_CONFIG.defaultViewBox.w / MAP_CONFIG.defaultViewBox.h;
+function getStageAspect() {
+  const rect = stage.getBoundingClientRect();
+  if (rect.width > 0 && rect.height > 0) {
+    return rect.width / rect.height;
+  }
+  return MAP_CONFIG.defaultViewBox.w / MAP_CONFIG.defaultViewBox.h;
+}
 
-  let w = Math.max(minW, Math.min(maxW, v.w));
-  let h = w / aspect;
-  if (h > maxH) {
-    h = maxH;
-    w = h * aspect;
+function getActiveContentBox() {
+  return ui.layer === "board" ? MAP_CONFIG.fullBoardViewBox : MAP_CONFIG.defaultViewBox;
+}
+
+function clampView(v) {
+  const aspect = getStageAspect();
+  const box = getActiveContentBox();
+  const fitW = Math.max(box.w, box.h * aspect) * 1.16;
+  const minW = 110;
+
+  const w = Math.max(minW, Math.min(fitW, v.w));
+  const h = w / aspect;
+
+  let x = v.x;
+  let y = v.y;
+
+  if (w >= box.w) {
+    const centerX = box.x + box.w / 2 - w / 2;
+    x = Math.max(centerX - 45, Math.min(centerX + 45, x));
+  } else {
+    const padX = w * 0.22;
+    x = Math.max(box.x - padX, Math.min(box.x + box.w - w + padX, x));
   }
 
-  const boundX = ui.layer === "board" ? 0 : 72;
-  const boundY = ui.layer === "board" ? 0 : 165;
-  const boundRight = ui.layer === "board" ? MAP_CONFIG.width : 700;
-  const boundBottom = ui.layer === "board" ? MAP_CONFIG.height : 650;
-
-  let x = Math.max(boundX, Math.min(boundRight - w, v.x));
-  let y = Math.max(boundY, Math.min(boundBottom - h, v.y));
-  if (boundRight - boundX < w) x = (boundX + boundRight - w) / 2;
-  if (boundBottom - boundY < h) y = (boundY + boundBottom - h) / 2;
+  if (h >= box.h) {
+    const centerY = box.y + box.h / 2 - h / 2;
+    y = Math.max(centerY - 55, Math.min(centerY + 55, y));
+  } else {
+    const padY = h * 0.24;
+    y = Math.max(box.y - padY, Math.min(box.y + box.h - h + padY, y));
+  }
 
   return { x, y, w, h };
+}
+
+function fitMapToScreen(initialSmartZoom = false) {
+  const aspect = getStageAspect();
+  const box = getActiveContentBox();
+  let targetW;
+  if (initialSmartZoom && aspect < 0.8 && ui.layer !== "board") {
+    // On tall portrait phones, start slightly zoomed in so the park fills the vertical screen richly
+    targetW = box.w * 0.88;
+  } else {
+    targetW = Math.max(box.w, box.h * aspect) * 1.08;
+  }
+  const targetH = targetW / aspect;
+  setViewBox({
+    x: box.x + (box.w - targetW) / 2,
+    y: box.y + (box.h - targetH) / 2,
+    w: targetW,
+    h: targetH,
+  });
 }
 
 function setViewBox(v) {
@@ -947,11 +995,11 @@ function setViewBox(v) {
 
 function zoomAtClientPoint(factor, clientX, clientY) {
   const rect = svg.getBoundingClientRect();
-  const px = (clientX - rect.left) / rect.width;
-  const py = (clientY - rect.top) / rect.height;
+  const px = rect.width > 0 ? (clientX - rect.left) / rect.width : 0.5;
+  const py = rect.height > 0 ? (clientY - rect.top) / rect.height : 0.5;
 
   const newW = ui.view.w * factor;
-  const newH = ui.view.h * factor;
+  const newH = newW / getStageAspect();
   setViewBox({
     x: ui.view.x + (ui.view.w - newW) * px,
     y: ui.view.y + (ui.view.h - newH) * py,
@@ -960,12 +1008,12 @@ function zoomAtClientPoint(factor, clientX, clientY) {
   });
 }
 
-function focusPlaceOnMap(placeId, zoomW = 250) {
+function focusPlaceOnMap(placeId, zoomW = 240) {
   const p = placeById.get(placeId);
   if (!p) return;
   switchTab("map");
   ui.highlightedPlaceId = placeId;
-  const aspect = MAP_CONFIG.defaultViewBox.w / MAP_CONFIG.defaultViewBox.h;
+  const aspect = getStageAspect();
   const h = zoomW / aspect;
   setViewBox({
     x: p.x - zoomW / 2,
@@ -1949,9 +1997,50 @@ function switchTab(tab) {
 // =========================================================================
 
 function bindEvents() {
-  document.querySelectorAll(".tab-btn, .mnav-btn").forEach((btn) => {
+  // Bottom Dock toggles drawer open, and tapping active tab collapses back to full-screen map
+  document.querySelectorAll(".mnav-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.tab;
+      if (target !== "map" && ui.activeTab === target) {
+        switchTab("map");
+      } else {
+        switchTab(target);
+      }
+    });
+  });
+
+  // Segmented tabs inside the floating Bento drawer
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
+
+  // Close floating Bento drawer button
+  const closeDrawerBtn = document.getElementById("btn-close-drawer");
+  if (closeDrawerBtn) {
+    closeDrawerBtn.addEventListener("click", () => switchTab("map"));
+  }
+
+  // Fullscreen & Clean HUD toggle
+  const fsBtn = document.getElementById("btn-fullscreen");
+  if (fsBtn) {
+    fsBtn.addEventListener("click", async () => {
+      const shell = document.getElementById("app-shell");
+      const nextMinimal = shell.dataset.hudMinimal !== "true";
+      shell.dataset.hudMinimal = String(nextMinimal);
+      fsBtn.classList.toggle("is-active", nextMinimal);
+      if (nextMinimal) {
+        switchTab("map");
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+        showToast("Clean full-screen map · tap ⛶ to show controls");
+      } else {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    });
+  }
 
   document.querySelectorAll(".layer-btn").forEach((btn) => {
     btn.addEventListener("click", () => applyLayerMode(btn.dataset.layer));
@@ -2039,9 +2128,7 @@ function bindEvents() {
     zoomAtClientPoint(1.32, r.left + r.width / 2, r.top + r.height / 2);
   });
   document.getElementById("btn-fit").addEventListener("click", () => {
-    setViewBox(
-      ui.layer === "board" ? MAP_CONFIG.fullBoardViewBox : MAP_CONFIG.defaultViewBox
-    );
+    fitMapToScreen(false);
   });
   document.getElementById("btn-you-here").addEventListener("click", () => {
     focusPlaceOnMap("you-are-here", 230);
@@ -2244,9 +2331,26 @@ function init() {
   renderGridLayer();
   renderStaticInfo();
   applyLayerMode("vector");
+  fitMapToScreen(true);
   bindEvents();
   renderAllDynamic();
   tickTimer();
+
+  // Keep SVG viewBox aspect matched 1:1 to full-screen viewport on resize / rotation
+  if ("ResizeObserver" in window) {
+    const ro = new ResizeObserver(() => {
+      const centerX = ui.view.x + ui.view.w / 2;
+      const centerY = ui.view.y + ui.view.h / 2;
+      const newH = ui.view.w / getStageAspect();
+      setViewBox({
+        x: centerX - ui.view.w / 2,
+        y: centerY - newH / 2,
+        w: ui.view.w,
+        h: newH,
+      });
+    });
+    ro.observe(stage);
+  }
 
   const params = new URLSearchParams(window.location.search);
   const urlCode = params.get("trip");

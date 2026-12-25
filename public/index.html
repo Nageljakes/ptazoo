@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#FFFFFF">
-  <meta name="description" content="Interactive Pretoria Zoo (National Zoological Garden) Soft Bento & 3D Claymorphic day-tracker map, species bingo, routes, golf cart timer, and live family sync.">
-  <title>Pretoria Zoo — Interactive Day Tracker</title>
+  <meta name="theme-color" content="#FAF6EE">
+  <meta name="description" content="Full-screen interactive Pretoria Zoo (National Zoological Garden) Soft Bento & 3D Claymorphic day-tracker map, species bingo, routes, golf cart timer, and live family sync.">
+  <title>Pretoria Zoo — Full-Screen Interactive Map</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -15,212 +15,219 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <div class="app-shell" data-active-tab="map">
-    <!-- Floating Soft Bento Top Navigation Pill Bar -->
-    <header class="app-header bento-topbar">
-      <div class="brand">
-        <div class="brand-clay-frame">
-          <img src="./assets/icon.svg" alt="" class="brand-icon" width="42" height="42">
-        </div>
-        <div class="brand-text">
-          <div class="brand-title-row">
-            <h1 class="brand-title">Pretoria Zoo</h1>
-            <span class="verified-pill" id="bento-verified-pill">
-              <span class="emerald-dot" aria-hidden="true"></span>
-              <span id="bento-verified-text">Ready</span>
-            </span>
+  <div class="app-shell" id="app-shell" data-active-tab="map">
+    <!-- =================================================================== -->
+    <!-- FULL-SCREEN EDGE-TO-EDGE INTERACTIVE MAP CANVAS (100% × 100dvh)     -->
+    <!-- =================================================================== -->
+    <main class="map-region" aria-label="Full-screen interactive Pretoria Zoo map">
+      <div class="map-stage" id="map-stage" tabindex="0" aria-label="Pinch, scroll, or drag to explore Pretoria Zoo map">
+        <svg id="zoo-svg" viewBox="96 188 580 444" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive map of Pretoria Zoo">
+          <defs>
+            <pattern id="water-stripes" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+              <path d="M0 6 Q3 4 6 6 T12 6" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.45"/>
+            </pattern>
+            <filter id="pin-shadow" x="-35%" y="-35%" width="170%" height="180%">
+              <feDropShadow dx="0" dy="2.2" stdDeviation="1.6" flood-color="#7C2D12" flood-opacity="0.28"/>
+              <feDropShadow dx="0" dy="0.7" stdDeviation="0.6" flood-color="#1C1C1E" flood-opacity="0.16"/>
+            </filter>
+            <radialGradient id="pin-clay-sheen" cx="35%" cy="28%" r="68%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+              <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.18"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Background Sign Photo Layer -->
+          <g id="layer-photo">
+            <image href="./assets/zoo-sign.jpg" x="0" y="0" width="1024" height="768" preserveAspectRatio="none"/>
+          </g>
+
+          <!-- Illustrated Soft Pastel Vector Map Layer -->
+          <g id="layer-vector"></g>
+
+          <!-- Grid Lines & Coordinate Labels (A1–C4) -->
+          <g id="layer-grid" pointer-events="none"></g>
+
+          <!-- Route Overlay Layer -->
+          <g id="layer-route" pointer-events="none"></g>
+
+          <!-- Live Group / GPS Marker Layer -->
+          <g id="layer-markers" pointer-events="none"></g>
+
+          <!-- Interactive 3D Clay Pins Layer -->
+          <g id="layer-pins"></g>
+        </svg>
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- FLOATING TOP GLASSMORPHIC HUD (Pass-through empty space)            -->
+    <!-- =================================================================== -->
+    <div class="floating-top-hud">
+      <div class="hud-top-row">
+        <header class="app-header bento-topbar">
+          <div class="brand">
+            <div class="brand-clay-frame">
+              <img src="./assets/icon.svg" alt="" class="brand-icon" width="38" height="38">
+            </div>
+            <div class="brand-text">
+              <div class="brand-title-row">
+                <h1 class="brand-title">Pretoria Zoo</h1>
+                <span class="verified-pill" id="bento-verified-pill">
+                  <span class="emerald-dot" aria-hidden="true"></span>
+                  <span id="bento-verified-text">Ready</span>
+                </span>
+              </div>
+              <p class="brand-subtitle" id="trip-subtitle">Our Pretoria Zoo Day · 232 Boom St</p>
+            </div>
           </div>
-          <p class="brand-subtitle" id="trip-subtitle">Our Pretoria Zoo Day · 232 Boom St</p>
+
+          <div class="header-progress" aria-live="polite">
+            <div class="progress-ring-wrap" title="Exhibits explored today">
+              <svg class="progress-ring" viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+                <circle class="progress-ring-bg" cx="18" cy="18" r="15.5"></circle>
+                <circle class="progress-ring-fill" id="header-progress-circle" cx="18" cy="18" r="15.5" stroke-dasharray="97.39" stroke-dashoffset="97.39"></circle>
+              </svg>
+              <span class="progress-ring-label" id="header-progress-pct">0%</span>
+            </div>
+            <div class="progress-meta">
+              <strong id="header-visited-count">0 / 37</strong>
+              <span id="header-species-count">0 species</span>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-sync" title="Family group live sync &amp; sharing">
+              <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
+              <span id="sync-label">Sync</span>
+            </button>
+            <button type="button" class="btn btn-white-pill btn-sm" id="btn-recap" title="Generate day recap postcard">
+              <span aria-hidden="true">📸</span><span class="hide-xs">Recap</span>
+            </button>
+            <button type="button" class="btn btn-icon-pill" id="btn-theme" aria-label="Toggle Day or Night Bento surface" title="Switch Day / Night Bento">☀️</button>
+          </div>
+        </header>
+
+        <!-- Floating Segmented Map Layer Switcher -->
+        <div class="segmented-pill map-layers" role="group" aria-label="Map background style">
+          <button type="button" class="seg-btn layer-btn is-active" data-layer="vector">Vector</button>
+          <button type="button" class="seg-btn layer-btn" data-layer="hybrid">Hybrid</button>
+          <button type="button" class="seg-btn layer-btn" data-layer="photo">Photo</button>
+          <button type="button" class="seg-btn layer-btn" data-layer="board">Board</button>
         </div>
       </div>
 
-      <!-- Compact Live Pill Summary in Topbar -->
-      <div class="header-progress" aria-live="polite">
-        <div class="progress-ring-wrap" title="Exhibits explored today">
-          <svg class="progress-ring" viewBox="0 0 36 36" width="38" height="38" aria-hidden="true">
-            <circle class="progress-ring-bg" cx="18" cy="18" r="15.5"></circle>
-            <circle class="progress-ring-fill" id="header-progress-circle" cx="18" cy="18" r="15.5" stroke-dasharray="97.39" stroke-dashoffset="97.39"></circle>
-          </svg>
-          <span class="progress-ring-label" id="header-progress-pct">0%</span>
-        </div>
-        <div class="progress-meta">
-          <strong id="header-visited-count">0 / 37</strong>
-          <span id="header-species-count">0 species</span>
+      <!-- Floating Category Filter Chips -->
+      <div class="map-filter-bar" role="region" aria-label="Filter map exhibits by category">
+        <div class="chip-scroll" id="category-chips">
+          <button type="button" class="pill is-active" data-cat="all">✨ All Stops</button>
+          <button type="button" class="pill" data-cat="big-cats">🦁 Big Cats</button>
+          <button type="button" class="pill" data-cat="apes-primates">🦍 Great Apes</button>
+          <button type="button" class="pill" data-cat="large-mammals">🐘 Mammals</button>
+          <button type="button" class="pill" data-cat="aquarium-reptiles">🦈 Aquarium &amp; Reptiles</button>
+          <button type="button" class="pill" data-cat="birds-marine">🐧 Birds &amp; Seals</button>
+          <button type="button" class="pill" data-cat="australia-farm">🦘 Kids &amp; Farm</button>
+          <button type="button" class="pill" data-cat="food-picnic">🧺 Food &amp; Picnic</button>
+          <button type="button" class="pill" data-cat="facilities">⛑️ Toilets &amp; Aid</button>
         </div>
       </div>
 
-      <div class="header-actions">
-        <button type="button" class="btn btn-primary btn-pill" id="btn-sync" title="Family group live sync &amp; sharing">
-          <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
-          <span id="sync-label">Family Sync</span>
-        </button>
-        <button type="button" class="btn btn-white-pill" id="btn-recap" title="Generate day recap postcard">
-          <span aria-hidden="true">📸</span><span>Recap</span>
-        </button>
-        <button type="button" class="btn btn-icon-pill" id="btn-theme" aria-label="Toggle Day or Night Bento surface" title="Switch Day / Night Bento">☀️</button>
+      <!-- Active Route Floating Pill -->
+      <div class="hud-sub-row">
+        <div class="route-banner glass-pill-card" id="route-banner" hidden>
+          <span class="route-swatch" id="route-banner-swatch"></span>
+          <div class="route-banner-text">
+            <strong id="route-banner-name"></strong>
+            <span id="route-banner-meta"></span>
+          </div>
+          <button type="button" class="btn-tiny-close" id="btn-route-clear" aria-label="Hide route">×</button>
+        </div>
       </div>
-    </header>
+    </div>
 
-    <!-- Asymmetric Soft Bento Workspace -->
-    <div class="bento-workspace">
-      <!-- TALL HERO SHOWCASE CARD: Interactive 3D Clay-Pinned Pretoria Zoo Map -->
-      <main class="map-region bento-card map-bento-card" aria-label="Interactive Pretoria Zoo map showcase">
-        <!-- Friendly 3D Claymorphic Baby Lion Ranger Mascot Peeking Over Card Rim -->
-        <button type="button" class="mascot-peek-btn" id="btn-mascot" aria-label="Safari tip from Leo the Ranger Cub" title="Tap Leo for a zoo tip!">
-          <img src="./assets/clay-mascot.svg" alt="Friendly 3D clay baby lion cub ranger peeking over the map card" class="mascot-peek-img" width="108" height="74">
+    <!-- =================================================================== -->
+    <!-- FLOATING MAP CONTROLS, LEGEND & LEO MASCOT                          -->
+    <!-- =================================================================== -->
+    <div class="map-controls" role="group" aria-label="Map zoom, fullscreen, and location controls">
+      <button type="button" class="ctrl-btn" id="btn-fullscreen" aria-label="Toggle full screen clean map" title="Toggle Fullscreen / Clean Map">⛶</button>
+      <button type="button" class="ctrl-btn" id="btn-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+      <button type="button" class="ctrl-btn" id="btn-zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+      <button type="button" class="ctrl-btn" id="btn-fit" aria-label="Reset map view" title="Fit entire zoo">⊞</button>
+      <button type="button" class="ctrl-btn" id="btn-you-here" aria-label="Jump to You Are Here sign board" title="Sign Board (C1)">🧭</button>
+      <button type="button" class="ctrl-btn" id="btn-gps" aria-label="Locate me using GPS" title="Find me (GPS)">◎</button>
+    </div>
+
+    <div class="map-legend-wrap">
+      <div class="legend-box glass-pill-card" id="map-legend-box" hidden>
+        <div class="legend-item"><span class="lg-line lg-cart"></span> Golf Cart Route</div>
+        <div class="legend-item"><span class="lg-line lg-walk"></span> Pedestrian Path</div>
+        <div class="legend-item"><span class="lg-line lg-cable"></span> Aerial Cableway</div>
+        <div class="legend-item"><span class="lg-dot lg-visited"></span> Visited ✓</div>
+        <div class="legend-item"><span class="lg-dot lg-star"></span> Must-See ⭐</div>
+        <div class="legend-item"><span class="lg-dot lg-group"></span> Our Current Spot</div>
+      </div>
+      <div class="legend-trigger-row">
+        <button type="button" class="legend-toggle" id="btn-legend" aria-expanded="false" aria-controls="map-legend-box">✨ Key</button>
+        <button type="button" class="mascot-floating-chip" id="btn-mascot" aria-label="Safari tip from Leo the Ranger Cub" title="Tap Leo for a safari tip!">
+          <img src="./assets/clay-mascot.svg" alt="" width="44" height="30">
+          <span>Leo Tip</span>
         </button>
+      </div>
+    </div>
 
-        <!-- Bento Map Card Header & Floating Category Chips -->
-        <div class="map-bento-head">
-          <div class="map-title-cluster">
-            <span class="floating-tag">🗺️ Grid A1–C4</span>
-            <h2 class="bento-section-title">Interactive Safari Map</h2>
-          </div>
+    <!-- =================================================================== -->
+    <!-- FLOATING SOFT BENTO DRAWER (Opens over full-screen map on demand)   -->
+    <!-- =================================================================== -->
+    <aside class="side-panel bento-drawer" id="side-panel" aria-label="Zoo day planner Bento drawer">
+      <!-- Peeking 3D Clay Mascot Over Drawer Rim -->
+      <img src="./assets/clay-mascot.svg" alt="" class="drawer-mascot-peek" width="94" height="64" aria-hidden="true">
 
-          <!-- Smooth Pill-Shaped Segmented Layer Toggle -->
-          <div class="segmented-pill map-layers" role="group" aria-label="Map background style">
-            <button type="button" class="seg-btn layer-btn is-active" data-layer="vector">Vector</button>
-            <button type="button" class="seg-btn layer-btn" data-layer="hybrid">Hybrid</button>
-            <button type="button" class="seg-btn layer-btn" data-layer="photo">Sign Photo</button>
-            <button type="button" class="seg-btn layer-btn" data-layer="board">Full Board</button>
+      <div class="drawer-top-bar">
+        <nav class="segmented-pill side-tabs" aria-label="Tracker sections">
+          <button type="button" class="seg-btn tab-btn is-active" data-tab="checklist">Stops</button>
+          <button type="button" class="seg-btn tab-btn" data-tab="species">Bingo</button>
+          <button type="button" class="seg-btn tab-btn" data-tab="timeline">Day &amp; Cart</button>
+          <button type="button" class="seg-btn tab-btn" data-tab="info">Guide</button>
+        </nav>
+        <button type="button" class="dialog-close" id="btn-close-drawer" aria-label="Back to full-screen map" title="Close panel">×</button>
+      </div>
+
+      <!-- Asymmetric 2-Column Metric Bento Duo -->
+      <div class="bento-kpi-duo">
+        <div class="bento-card kpi-card" id="kpi-exhibits-card">
+          <div class="kpi-top">
+            <div class="clay-slot" data-clay-icon="venues" data-clay-size="36"></div>
+            <span class="emerald-badge" id="kpi-pct-pill">✓ 0%</span>
           </div>
+          <div class="kpi-metric">
+            <span class="metric-accent" id="bento-visited-num">0</span>
+            <span class="metric-denom" id="bento-visited-total">/ 37</span>
+          </div>
+          <p class="kpi-label">Exhibits Explored</p>
         </div>
 
-        <!-- Floating Category Filter Pills -->
-        <div class="map-filter-bar" role="region" aria-label="Filter map exhibits by category">
-          <div class="chip-scroll" id="category-chips">
-            <button type="button" class="pill is-active" data-cat="all">✨ All Stops</button>
-            <button type="button" class="pill" data-cat="big-cats">🦁 Big Cats</button>
-            <button type="button" class="pill" data-cat="apes-primates">🦍 Great Apes</button>
-            <button type="button" class="pill" data-cat="large-mammals">🐘 Mammals</button>
-            <button type="button" class="pill" data-cat="aquarium-reptiles">🦈 Aquarium &amp; Reptiles</button>
-            <button type="button" class="pill" data-cat="birds-marine">🐧 Birds &amp; Seals</button>
-            <button type="button" class="pill" data-cat="australia-farm">🦘 Kids &amp; Farm</button>
-            <button type="button" class="pill" data-cat="food-picnic">🧺 Food &amp; Picnic</button>
-            <button type="button" class="pill" data-cat="facilities">⛑️ Toilets &amp; Aid</button>
+        <div class="bento-card kpi-card" id="kpi-species-card">
+          <div class="kpi-top">
+            <div class="clay-slot" data-clay-icon="big-cats" data-clay-size="36"></div>
+            <button type="button" class="mini-cart-pill" id="bento-cart-pill" title="Open Golf Cart Return Timer">
+              🛺 <span id="bento-cart-time">Timer</span>
+            </button>
           </div>
+          <div class="kpi-metric">
+            <span class="metric-accent" id="bento-species-num">0</span>
+            <span class="metric-denom" id="bento-species-total">/ 62</span>
+          </div>
+          <p class="kpi-label">Species Spotted</p>
         </div>
+      </div>
 
-        <!-- Tactile Rounded Interactive SVG Map Viewport -->
-        <div class="map-stage" id="map-stage" tabindex="0" aria-label="Pinch, scroll, or drag to explore Pretoria Zoo map">
-          <svg id="zoo-svg" viewBox="96 188 580 444" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive map of Pretoria Zoo">
-            <defs>
-              <pattern id="water-stripes" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
-                <path d="M0 6 Q3 4 6 6 T12 6" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.45"/>
-              </pattern>
-              <!-- Soft 3D Clay Pin Drop Shadow -->
-              <filter id="pin-shadow" x="-35%" y="-35%" width="170%" height="180%">
-                <feDropShadow dx="0" dy="2.2" stdDeviation="1.6" flood-color="#7C2D12" flood-opacity="0.28"/>
-                <feDropShadow dx="0" dy="0.7" stdDeviation="0.6" flood-color="#1C1C1E" flood-opacity="0.16"/>
-              </filter>
-              <!-- 3D Clay Pin Specular Dome Sheen -->
-              <radialGradient id="pin-clay-sheen" cx="35%" cy="28%" r="68%">
-                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
-                <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.12"/>
-                <stop offset="100%" stop-color="#000000" stop-opacity="0.18"/>
-              </radialGradient>
-            </defs>
-
-            <!-- Background Sign Photo Layer -->
-            <g id="layer-photo">
-              <image href="./assets/zoo-sign.jpg" x="0" y="0" width="1024" height="768" preserveAspectRatio="none"/>
-            </g>
-
-            <!-- Illustrated Soft Pastel Vector Map Layer -->
-            <g id="layer-vector"></g>
-
-            <!-- Grid Lines & Coordinate Labels (A1–C4) -->
-            <g id="layer-grid" pointer-events="none"></g>
-
-            <!-- Route Overlay Layer -->
-            <g id="layer-route" pointer-events="none"></g>
-
-            <!-- Live Group / GPS Marker Layer -->
-            <g id="layer-markers" pointer-events="none"></g>
-
-            <!-- Interactive 3D Clay Pins Layer -->
-            <g id="layer-pins"></g>
-          </svg>
-
-          <!-- Floating Glassmorphic Zoom & Location Controls -->
-          <div class="map-controls" role="group" aria-label="Map zoom and location controls">
-            <button type="button" class="ctrl-btn" id="btn-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
-            <button type="button" class="ctrl-btn" id="btn-zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
-            <button type="button" class="ctrl-btn" id="btn-fit" aria-label="Reset map view" title="Fit map">⊞</button>
-            <button type="button" class="ctrl-btn" id="btn-you-here" aria-label="Jump to You Are Here sign board" title="Sign Board (C1)">🧭</button>
-            <button type="button" class="ctrl-btn" id="btn-gps" aria-label="Locate me using GPS" title="Find me (GPS)">◎</button>
-          </div>
-
-          <!-- Frosted Glass Route Summary Pill -->
-          <div class="route-banner glass-pill-card" id="route-banner" hidden>
-            <span class="route-swatch" id="route-banner-swatch"></span>
-            <div class="route-banner-text">
-              <strong id="route-banner-name"></strong>
-              <span id="route-banner-meta"></span>
-            </div>
-            <button type="button" class="btn-tiny-close" id="btn-route-clear" aria-label="Hide route">×</button>
-          </div>
-
-          <!-- Frosted Glass Legend Toggle -->
-          <div class="map-legend-wrap">
-            <button type="button" class="legend-toggle" id="btn-legend" aria-expanded="false" aria-controls="map-legend-box">✨ Map Key</button>
-            <div class="legend-box glass-pill-card" id="map-legend-box" hidden>
-              <div class="legend-item"><span class="lg-line lg-cart"></span> Golf Cart Route</div>
-              <div class="legend-item"><span class="lg-line lg-walk"></span> Pedestrian Path</div>
-              <div class="legend-item"><span class="lg-line lg-cable"></span> Aerial Cableway</div>
-              <div class="legend-item"><span class="lg-dot lg-visited"></span> Visited ✓</div>
-              <div class="legend-item"><span class="lg-dot lg-star"></span> Must-See ⭐</div>
-              <div class="legend-item"><span class="lg-dot lg-group"></span> Our Current Spot</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Floating Glass Toast -->
-        <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-      </main>
-
-      <!-- ASYMMETRIC STACKED BENTO COLUMN: KPI Duo + Route Strip + Explorer Card -->
-      <aside class="side-panel bento-stack" id="side-panel" aria-label="Zoo day planner Bento cards">
-        <!-- 1. Asymmetric 2-Column Metric Bento Cards -->
-        <div class="bento-kpi-duo">
-          <div class="bento-card kpi-card" id="kpi-exhibits-card">
-            <div class="kpi-top">
-              <div class="clay-slot" data-clay-icon="venues" data-clay-size="42"></div>
-              <span class="emerald-badge" id="kpi-pct-pill">✓ 0%</span>
-            </div>
-            <div class="kpi-metric">
-              <span class="metric-accent" id="bento-visited-num">0</span>
-              <span class="metric-denom" id="bento-visited-total">/ 37</span>
-            </div>
-            <p class="kpi-label">Exhibits Explored</p>
-          </div>
-
-          <div class="bento-card kpi-card" id="kpi-species-card">
-            <div class="kpi-top">
-              <div class="clay-slot" data-clay-icon="big-cats" data-clay-size="42"></div>
-              <button type="button" class="mini-cart-pill" id="bento-cart-pill" title="Open Golf Cart Return Timer">
-                🛺 <span id="bento-cart-time">Timer</span>
-              </button>
-            </div>
-            <div class="kpi-metric">
-              <span class="metric-accent" id="bento-species-num">0</span>
-              <span class="metric-denom" id="bento-species-total">/ 62</span>
-            </div>
-            <p class="kpi-label">Species Spotted</p>
-          </div>
-        </div>
-
-        <!-- 2. Route & Interactive Step-Strip Bento Card -->
-        <div class="bento-card route-bento-card">
+      <!-- Checklist Pane (Includes Smart Safari Trail Step Strip) -->
+      <section class="pane is-active" id="pane-checklist" aria-label="Exhibits checklist">
+        <div class="route-inline-box">
           <div class="route-bento-header">
-            <div>
-              <span class="micro-eyebrow">SMART SAFARI TRAIL</span>
-              <h2 class="bento-card-title">Trail &amp; Next Stops</h2>
-            </div>
-            <img src="./assets/clay-diorama.svg" alt="" class="mini-diorama-art" width="84" height="52">
+            <span class="micro-eyebrow">SMART SAFARI TRAIL</span>
+            <span class="muted-small">Tap a step to fly there</span>
           </div>
-
-          <!-- Horizontal Segmented Route Pill Toggle -->
           <div class="route-pill-strip" id="route-pill-strip" role="group" aria-label="Choose zoo route overlay">
             <button type="button" class="route-seg-pill is-active" data-route="classic">Classic 4.5h</button>
             <button type="button" class="route-seg-pill" data-route="golf-cart">🛺 Cart 2h</button>
@@ -228,8 +235,6 @@
             <button type="button" class="route-seg-pill" data-route="express">90m Express</button>
             <button type="button" class="route-seg-pill" data-route="none">Off</button>
           </div>
-
-          <!-- Hidden accessible select kept in sync -->
           <label class="visually-hidden" for="route-select-side">Route overlay</label>
           <select id="route-select-side" class="visually-hidden">
             <option value="none">No route overlay</option>
@@ -238,150 +243,136 @@
             <option value="flat-family">Stroller &amp; Flat Loop (2.5h)</option>
             <option value="express">90m Top Highlights</option>
           </select>
-
-          <!-- Interactive Horizontal Step Strip Preview -->
           <div class="step-strip" id="route-step-strip" role="region" aria-label="Upcoming route stops"></div>
         </div>
 
-        <!-- 3. Main Tabbed Explorer Bento Card -->
-        <div class="bento-card explorer-bento-card">
-          <!-- Pill-Shaped Segmented Switcher -->
-          <nav class="segmented-pill side-tabs" aria-label="Tracker sections">
-            <button type="button" class="seg-btn tab-btn is-active" data-tab="checklist">Stops</button>
-            <button type="button" class="seg-btn tab-btn" data-tab="species">Bingo</button>
-            <button type="button" class="seg-btn tab-btn" data-tab="timeline">Day &amp; Cart</button>
-            <button type="button" class="seg-btn tab-btn" data-tab="info">Guide</button>
-          </nav>
-
-          <!-- Checklist Pane -->
-          <section class="pane is-active" id="pane-checklist" aria-label="Exhibits checklist">
-            <div class="pane-controls">
-              <label class="visually-hidden" for="place-search">Search exhibits or animals</label>
-              <input type="search" id="place-search" class="search-input pill-input" placeholder="🔍 Search lions, aquarium, toilets…" autocomplete="off">
-              <div class="filter-pills" id="status-filter-pills">
-                <button type="button" class="pill is-active" data-filter="all">All</button>
-                <button type="button" class="pill" data-filter="unvisited">To Visit</button>
-                <button type="button" class="pill" data-filter="starred">Must-See ⭐</button>
-                <button type="button" class="pill" data-filter="visited">Visited ✓</button>
-              </div>
-            </div>
-            <div class="list-scroll" id="place-list" role="list"></div>
-          </section>
-
-          <!-- Species Bingo Pane -->
-          <section class="pane" id="pane-species" aria-label="Key Species Bingo checklist">
-            <div class="pane-controls">
-              <div class="bingo-summary">
-                <div class="bingo-summary-head">
-                  <strong>Key Species Bingo</strong>
-                  <span class="emerald-badge" id="species-summary-text">0 / 62 spotted</span>
-                </div>
-                <progress id="species-progress" max="62" value="0">0%</progress>
-              </div>
-              <label class="visually-hidden" for="species-search">Search species</label>
-              <input type="search" id="species-search" class="search-input pill-input" placeholder="🔍 Search cheetah, flamingo, mamba…" autocomplete="off">
-            </div>
-            <div class="list-scroll" id="species-list"></div>
-          </section>
-
-          <!-- Timeline & Golf Cart Timer Pane -->
-          <section class="pane" id="pane-timeline" aria-label="Timeline and Golf Cart timer">
-            <div class="list-scroll pane-padded">
-              <div class="sub-bento timer-card" id="timer-card">
-                <div class="card-head">
-                  <div class="card-head-title">
-                    <div class="clay-slot" data-clay-icon="sky" data-clay-size="38"></div>
-                    <div>
-                      <h2>Golf Cart Countdown</h2>
-                      <span class="muted-small">Main Entrance (C2) Return</span>
-                    </div>
-                  </div>
-                  <span class="emerald-badge" id="timer-badge">Idle</span>
-                </div>
-                <p class="timer-display" id="timer-display">00:00</p>
-                <p class="muted-small" id="timer-hint">Start a countdown when you pick up your cart at Main Entrance (C2).</p>
-                <div class="timer-actions">
-                  <button type="button" class="btn btn-primary btn-sm" data-timer-min="60">+ 60m</button>
-                  <button type="button" class="btn btn-primary btn-sm" data-timer-min="90">+ 90m</button>
-                  <button type="button" class="btn btn-primary btn-sm" data-timer-min="120">+ 2h</button>
-                  <button type="button" class="btn btn-white-pill btn-sm" id="btn-timer-stop">Reset</button>
-                </div>
-              </div>
-
-              <div class="sub-bento">
-                <div class="card-head">
-                  <h2>Log a Safari Moment</h2>
-                  <span class="floating-tag" id="trip-elapsed">Day started</span>
-                </div>
-                <form id="moment-form" class="moment-form">
-                  <label class="visually-hidden" for="moment-input">Add moment note</label>
-                  <input type="text" id="moment-input" class="search-input pill-input" placeholder="Ice cream by Flamingo café!" maxlength="140" required>
-                  <button type="submit" class="btn btn-primary btn-sm">Add</button>
-                </form>
-                <div class="quick-moments">
-                  <button type="button" class="pill" data-quick-moment="Hired a golf cart at Boom St">🛺 Cart</button>
-                  <button type="button" class="pill" data-quick-moment="Picnic &amp; water break">🥪 Lunch</button>
-                  <button type="button" class="pill" data-quick-moment="Ice cream kiosk treat">🍦 Treat</button>
-                  <button type="button" class="pill" data-quick-moment="Family safari photo!">📸 Photo</button>
-                </div>
-              </div>
-
-              <div class="sub-bento">
-                <div class="card-head">
-                  <h2>Today's Story</h2>
-                  <span class="floating-tag" id="timeline-count">0 entries</span>
-                </div>
-                <ol class="timeline-list" id="timeline-list"></ol>
-              </div>
-            </div>
-          </section>
-
-          <!-- Info & 3D Diorama Guide Pane -->
-          <section class="pane" id="pane-info" aria-label="Pretoria Zoo visitor info">
-            <div class="list-scroll pane-padded">
-              <div class="sub-bento diorama-showcase-card">
-                <img src="./assets/clay-diorama.svg" alt="3D claymorphic miniature Pretoria Zoo diorama showing Apies River, cableway, elephant, giraffe, and flamingo" class="diorama-hero-img" width="320" height="195">
-                <div class="diorama-caption">
-                  <span class="emerald-badge">✓ Cashless Campus</span>
-                  <h2>National Zoological Garden</h2>
-                  <p class="info-line"><strong>Gate:</strong> <span id="info-address"></span></p>
-                  <p class="info-line"><strong>Hours:</strong> <span id="info-hours"></span></p>
-                </div>
-              </div>
-
-              <div class="sub-bento">
-                <h2>Rates &amp; Rentals</h2>
-                <div class="price-list" id="info-prices"></div>
-              </div>
-
-              <div class="sub-bento">
-                <h2>Day-Out Tips</h2>
-                <ul class="tips-list" id="info-tips"></ul>
-              </div>
-
-              <div class="sub-bento">
-                <h2>Original Sign Board</h2>
-                <p class="muted-small">Inspect the physical map board photograph you took at C1.</p>
-                <button type="button" class="btn btn-white-pill btn-full" id="btn-open-sign">🔍 View High-Res Sign Photo</button>
-              </div>
-
-              <div class="sub-bento">
-                <h2>Trip Settings</h2>
-                <label class="field-label" for="trip-name-input">Trip Title</label>
-                <input type="text" id="trip-name-input" class="search-input pill-input" maxlength="60" placeholder="Our Pretoria Zoo Day">
-                <div class="trip-control-btns">
-                  <button type="button" class="btn btn-white-pill btn-sm" id="btn-export-json">Export JSON</button>
-                  <button type="button" class="btn btn-danger-pill btn-sm" id="btn-reset-day">Reset Day</button>
-                </div>
-              </div>
-            </div>
-          </section>
+        <div class="pane-controls">
+          <label class="visually-hidden" for="place-search">Search exhibits or animals</label>
+          <input type="search" id="place-search" class="search-input pill-input" placeholder="🔍 Search lions, aquarium, toilets…" autocomplete="off">
+          <div class="filter-pills" id="status-filter-pills">
+            <button type="button" class="pill is-active" data-filter="all">All</button>
+            <button type="button" class="pill" data-filter="unvisited">To Visit</button>
+            <button type="button" class="pill" data-filter="starred">Must-See ⭐</button>
+            <button type="button" class="pill" data-filter="visited">Visited ✓</button>
+          </div>
         </div>
-      </aside>
-    </div>
+        <div class="list-scroll" id="place-list" role="list"></div>
+      </section>
 
-    <!-- Floating Glassmorphic Mobile Dock -->
-    <nav class="mobile-nav" aria-label="Main navigation">
+      <!-- Species Bingo Pane -->
+      <section class="pane" id="pane-species" aria-label="Key Species Bingo checklist">
+        <div class="pane-controls">
+          <div class="bingo-summary">
+            <div class="bingo-summary-head">
+              <strong>Key Species Bingo</strong>
+              <span class="emerald-badge" id="species-summary-text">0 / 62 spotted</span>
+            </div>
+            <progress id="species-progress" max="62" value="0">0%</progress>
+          </div>
+          <label class="visually-hidden" for="species-search">Search species</label>
+          <input type="search" id="species-search" class="search-input pill-input" placeholder="🔍 Search cheetah, flamingo, mamba…" autocomplete="off">
+        </div>
+        <div class="list-scroll" id="species-list"></div>
+      </section>
+
+      <!-- Timeline & Golf Cart Timer Pane -->
+      <section class="pane" id="pane-timeline" aria-label="Timeline and Golf Cart timer">
+        <div class="list-scroll pane-padded">
+          <div class="sub-bento timer-card" id="timer-card">
+            <div class="card-head">
+              <div class="card-head-title">
+                <div class="clay-slot" data-clay-icon="sky" data-clay-size="38"></div>
+                <div>
+                  <h2>Golf Cart Countdown</h2>
+                  <span class="muted-small">Main Entrance (C2) Return</span>
+                </div>
+              </div>
+              <span class="emerald-badge" id="timer-badge">Idle</span>
+            </div>
+            <p class="timer-display" id="timer-display">00:00</p>
+            <p class="muted-small" id="timer-hint">Start a countdown when you pick up your cart at Main Entrance (C2).</p>
+            <div class="timer-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-timer-min="60">+ 60m</button>
+              <button type="button" class="btn btn-primary btn-sm" data-timer-min="90">+ 90m</button>
+              <button type="button" class="btn btn-primary btn-sm" data-timer-min="120">+ 2h</button>
+              <button type="button" class="btn btn-white-pill btn-sm" id="btn-timer-stop">Reset</button>
+            </div>
+          </div>
+
+          <div class="sub-bento">
+            <div class="card-head">
+              <h2>Log a Safari Moment</h2>
+              <span class="floating-tag" id="trip-elapsed">Day started</span>
+            </div>
+            <form id="moment-form" class="moment-form">
+              <label class="visually-hidden" for="moment-input">Add moment note</label>
+              <input type="text" id="moment-input" class="search-input pill-input" placeholder="Ice cream by Flamingo café!" maxlength="140" required>
+              <button type="submit" class="btn btn-primary btn-sm">Add</button>
+            </form>
+            <div class="quick-moments">
+              <button type="button" class="pill" data-quick-moment="Hired a golf cart at Boom St">🛺 Cart</button>
+              <button type="button" class="pill" data-quick-moment="Picnic &amp; water break">🥪 Lunch</button>
+              <button type="button" class="pill" data-quick-moment="Ice cream kiosk treat">🍦 Treat</button>
+              <button type="button" class="pill" data-quick-moment="Family safari photo!">📸 Photo</button>
+            </div>
+          </div>
+
+          <div class="sub-bento">
+            <div class="card-head">
+              <h2>Today's Story</h2>
+              <span class="floating-tag" id="timeline-count">0 entries</span>
+            </div>
+            <ol class="timeline-list" id="timeline-list"></ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- Info & 3D Diorama Guide Pane -->
+      <section class="pane" id="pane-info" aria-label="Pretoria Zoo visitor info">
+        <div class="list-scroll pane-padded">
+          <div class="sub-bento diorama-showcase-card">
+            <img src="./assets/clay-diorama.svg" alt="3D claymorphic miniature Pretoria Zoo diorama showing Apies River, cableway, elephant, giraffe, and flamingo" class="diorama-hero-img" width="320" height="195">
+            <div class="diorama-caption">
+              <span class="emerald-badge">✓ Cashless Campus</span>
+              <h2>National Zoological Garden</h2>
+              <p class="info-line"><strong>Gate:</strong> <span id="info-address"></span></p>
+              <p class="info-line"><strong>Hours:</strong> <span id="info-hours"></span></p>
+            </div>
+          </div>
+
+          <div class="sub-bento">
+            <h2>Rates &amp; Rentals</h2>
+            <div class="price-list" id="info-prices"></div>
+          </div>
+
+          <div class="sub-bento">
+            <h2>Day-Out Tips</h2>
+            <ul class="tips-list" id="info-tips"></ul>
+          </div>
+
+          <div class="sub-bento">
+            <h2>Original Sign Board</h2>
+            <p class="muted-small">Inspect the physical map board photograph you took at C1.</p>
+            <button type="button" class="btn btn-white-pill btn-full" id="btn-open-sign">🔍 View High-Res Sign Photo</button>
+          </div>
+
+          <div class="sub-bento">
+            <h2>Trip Settings</h2>
+            <label class="field-label" for="trip-name-input">Trip Title</label>
+            <input type="text" id="trip-name-input" class="search-input pill-input" maxlength="60" placeholder="Our Pretoria Zoo Day">
+            <div class="trip-control-btns">
+              <button type="button" class="btn btn-white-pill btn-sm" id="btn-export-json">Export JSON</button>
+              <button type="button" class="btn btn-danger-pill btn-sm" id="btn-reset-day">Reset Day</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- FLOATING BOTTOM GLASSMORPHIC PILL DOCK (All screen sizes)           -->
+    <!-- =================================================================== -->
+    <nav class="mobile-nav floating-dock" aria-label="Main navigation">
       <button type="button" class="mnav-btn is-active" data-tab="map">
         <span aria-hidden="true">🗺️</span><span>Map</span>
       </button>
@@ -398,6 +389,9 @@
         <span aria-hidden="true">✨</span><span>Guide</span>
       </button>
     </nav>
+
+    <!-- Floating Glass Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   </div>
 
   <!-- ===================================================================== -->

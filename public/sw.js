@@ -1,4 +1,4 @@
-const CACHE_NAME = "ptazoo-shell-v3";
+const CACHE_NAME = "ptazoo-shell-v4";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -40,7 +40,6 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.includes("/api/")) return;
 
-  // Cache-first with background refresh for static assets
   event.respondWith(
     caches.match(request).then((cached) => {
       const fetchPromise = fetch(request)
