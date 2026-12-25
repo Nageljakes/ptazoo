@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 150" fill="none">
+  <defs>
+    <!-- Soft 3D Clay Ambient Shadow -->
+    <filter id="clayDrop" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#9A3412" flood-opacity="0.18"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#9A3412" flood-opacity="0.12"/>
+    </filter>
+    <filter id="pawDrop" x="-25%" y="-20%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="5" stdDeviation="3.5" flood-color="#7C2D12" flood-opacity="0.22"/>
+    </filter>
+    <filter id="blurGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.2"/>
+    </filter>
+
+    <!-- 3D Subsurface Clay Gradients -->
+    <radialGradient id="maneClay" cx="50%" cy="45%" r="56%" fx="32%" fy="24%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="38%" stop-color="#F59E0B"/>
+      <stop offset="78%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </radialGradient>
+
+    <radialGradient id="faceClay" cx="50%" cy="46%" r="55%" fx="35%" fy="26%">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="45%" stop-color="#FDE6B8"/>
+      <stop offset="85%" stop-color="#F6C47B"/>
+      <stop offset="100%" stop-color="#E5A24C"/>
+    </radialGradient>
+
+    <radialGradient id="muzzleClay" cx="50%" cy="40%" r="58%" fx="38%" fy="25%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="62%" stop-color="#FFF3DB"/>
+      <stop offset="100%" stop-color="#F3CFA0"/>
+    </radialGradient>
+
+    <radialGradient id="hatClay" cx="50%" cy="40%" r="58%" fx="34%" fy="22%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#F5EFE6"/>
+      <stop offset="88%" stop-color="#E2D5C1"/>
+      <stop offset="100%" stop-color="#CBB89D"/>
+    </radialGradient>
+
+    <linearGradient id="bandClay" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="55%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+
+    <radialGradient id="noseClay" cx="45%" cy="35%" r="60%" fx="32%" fy="24%">
+      <stop offset="0%" stop-color="#FB923C"/>
+      <stop offset="55%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#9A3412"/>
+    </radialGradient>
+
+    <radialGradient id="eyeClay" cx="42%" cy="36%" r="58%">
+      <stop offset="0%" stop-color="#4B5563"/>
+      <stop offset="45%" stop-color="#1F2937"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </radialGradient>
+
+    <radialGradient id="cheekClay" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FB7185" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#FB7185" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Main Head & Mane Group -->
+  <g filter="url(#clayDrop)">
+    <!-- Fluffy Scalloped 3D Clay Mane -->
+    <circle cx="110" cy="84" r="52" fill="url(#maneClay)"/>
+    <circle cx="66" cy="64" r="20" fill="url(#maneClay)"/>
+    <circle cx="154" cy="64" r="20" fill="url(#maneClay)"/>
+    <circle cx="61" cy="92" r="21" fill="url(#maneClay)"/>
+    <circle cx="159" cy="92" r="21" fill="url(#maneClay)"/>
+    <circle cx="74" cy="116" r="19" fill="url(#maneClay)"/>
+    <circle cx="146" cy="116" r="19" fill="url(#maneClay)"/>
+
+    <!-- Rounded 3D Clay Ears -->
+    <g>
+      <circle cx="70" cy="48" r="17" fill="url(#faceClay)"/>
+      <circle cx="71" cy="50" r="9.5" fill="url(#noseClay)" opacity="0.55"/>
+      <ellipse cx="66" cy="42" rx="5" ry="2.5" transform="rotate(-28 66 42)" fill="#FFFFFF" opacity="0.65" filter="url(#blurGlow)"/>
+    </g>
+    <g>
+      <circle cx="150" cy="48" r="17" fill="url(#faceClay)"/>
+      <circle cx="149" cy="50" r="9.5" fill="url(#noseClay)" opacity="0.55"/>
+      <ellipse cx="145" cy="42" rx="5" ry="2.5" transform="rotate(28 145 42)" fill="#FFFFFF" opacity="0.65" filter="url(#blurGlow)"/>
+    </g>
+
+    <!-- Chubby Rounded Clay Face -->
+    <rect x="68" y="46" width="84" height="76" rx="38" fill="url(#faceClay)"/>
+    <!-- Face Top-Left Clay Specular Sheen -->
+    <ellipse cx="92" cy="60" rx="18" ry="8" transform="rotate(-18 92 60)" fill="#FFFFFF" opacity="0.55" filter="url(#blurGlow)"/>
+
+    <!-- Rosy Subsurface Clay Cheeks -->
+    <circle cx="81" cy="94" r="12" fill="url(#cheekClay)"/>
+    <circle cx="139" cy="94" r="12" fill="url(#cheekClay)"/>
+
+    <!-- Glossy 3D Polymer Clay Eyes -->
+    <g>
+      <circle cx="91" cy="83" r="7.2" fill="url(#eyeClay)"/>
+      <circle cx="88.8" cy="80.5" r="2.5" fill="#FFFFFF"/>
+      <circle cx="93.2" cy="85.2" r="1.1" fill="#FFFFFF" opacity="0.75"/>
+    </g>
+    <g>
+      <circle cx="129" cy="83" r="7.2" fill="url(#eyeClay)"/>
+      <circle cx="126.8" cy="80.5" r="2.5" fill="#FFFFFF"/>
+      <circle cx="131.2" cy="85.2" r="1.1" fill="#FFFFFF" opacity="0.75"/>
+    </g>
+
+    <!-- Puffy 3D Clay Muzzle Cushions -->
+    <ellipse cx="101" cy="98" rx="13" ry="10.5" fill="url(#muzzleClay)"/>
+    <ellipse cx="119" cy="98" rx="13" ry="10.5" fill="url(#muzzleClay)"/>
+    <!-- Cute Warm Smile -->
+    <path d="M103 103 Q110 109 117 103" stroke="#9A3412" stroke-width="2.6" stroke-linecap="round"/>
+
+    <!-- Sculpted Rounded Clay Nose -->
+    <path d="M102 91 C102 87.5 118 87.5 118 91 C118 95.5 113 99 110 99 C107 99 102 95.5 102 91 Z" fill="url(#noseClay)"/>
+    <ellipse cx="108" cy="90" rx="3.2" ry="1.4" fill="#FFFFFF" opacity="0.65"/>
+
+    <!-- Safari Explorer Pith Helmet (Soft 3D Clay) -->
+    <g>
+      <!-- Hat Brim -->
+      <ellipse cx="110" cy="44" rx="46" ry="12" fill="url(#hatClay)"/>
+      <!-- Hat Dome -->
+      <path d="M77 41 C77 18 143 18 143 41 Z" fill="url(#hatClay)"/>
+      <!-- Emerald Safari Ribbon Band -->
+      <path d="M78 38 C95 43 125 43 142 38 L143 42.5 C125 47.5 95 47.5 77 42.5 Z" fill="url(#bandClay)"/>
+      <!-- Top Button & Specular Clay Highlight -->
+      <ellipse cx="110" cy="21" rx="7" ry="3.2" fill="url(#hatClay)"/>
+      <ellipse cx="99" cy="28" rx="13" ry="5" transform="rotate(-14 99 28)" fill="#FFFFFF" opacity="0.72" filter="url(#blurGlow)"/>
+    </g>
+  </g>
+
+  <!-- Chubby 3D Clay Paws Resting Over the Card Ledge (y = 114..142) -->
+  <g filter="url(#pawDrop)">
+    <!-- Left Paw -->
+    <rect x="50" y="112" width="38" height="27" rx="13.5" fill="url(#faceClay)"/>
+    <line x1="63" y1="127" x2="63" y2="136" stroke="#D97706" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+    <line x1="75" y1="127" x2="75" y2="136" stroke="#D97706" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+    <ellipse cx="64" cy="118" rx="10" ry="3.8" fill="#FFFFFF" opacity="0.6" filter="url(#blurGlow)"/>
+
+    <!-- Right Paw -->
+    <rect x="132" y="112" width="38" height="27" rx="13.5" fill="url(#faceClay)"/>
+    <line x1="145" y1="127" x2="145" y2="136" stroke="#D97706" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+    <line x1="157" y1="127" x2="157" y2="136" stroke="#D97706" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+    <ellipse cx="146" cy="118" rx="10" ry="3.8" fill="#FFFFFF" opacity="0.6" filter="url(#blurGlow)"/>
+  </g>
+</svg>

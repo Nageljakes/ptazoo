@@ -1,12 +1,15 @@
-const CACHE_NAME = "ptazoo-shell-v2";
+const CACHE_NAME = "ptazoo-shell-v3";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./data.js",
+  "./clay-icons.js",
   "./app.js",
   "./manifest.webmanifest",
   "./assets/icon.svg",
+  "./assets/clay-mascot.svg",
+  "./assets/clay-diorama.svg",
   "./assets/zoo-sign.jpg",
 ];
 

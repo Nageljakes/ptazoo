@@ -9,11 +9,12 @@ import {
   ZOO_INFO,
   gpsToMap,
 } from "./data.js";
+import { renderClayBadgeSvg } from "./clay-icons.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const STORAGE_KEY = "ptazoo_day_state_v1";
 const TIMER_KEY = "ptazoo_cart_timer_v1";
-const THEME_KEY = "ptazoo_theme_v1";
+const THEME_KEY = "ptazoo_bento_theme_v2";
 const TRIP_CODE_KEY = "ptazoo_trip_code_v1";
 const HEADER_RING_CIRC = 2 * Math.PI * 15.5;
 
@@ -22,6 +23,15 @@ const routeById = new Map(ROUTES.map((r) => [r.id, r]));
 
 // Exclude pure facility markers from main exhibit completion counts
 const trackablePlaces = PLACES.filter((p) => p.category !== "facilities");
+
+const LEO_TIPS = [
+  "🦁 Leo says: Lions & tigers on Big Cats Ridge (A2) are liveliest before 10:30 AM!",
+  "🦈 Midday heat? Duck into the cool Marine Aquarium in Grid C1!",
+  "🛺 Hired a golf cart? Tap the Cart Timer pill so you never miss your return slot!",
+  "✨ Tap Family Sync to share live check-ins across everyone's phones!",
+  "🦭 Ask a keeper at Stormy Bay (C2) for the next Cape fur seal wave-pool feed!",
+];
+let leoTipIdx = 0;
 
 const ui = {
   activeTab: "map",
@@ -137,7 +147,6 @@ function mergeStates(local, remote) {
 }
 
 function loadInitialState() {
-  // Check for read-only URL snapshot (#snap=...)
   const hash = window.location.hash || "";
   if (hash.startsWith("#snap=")) {
     try {
@@ -237,7 +246,7 @@ function formatTimeShort(iso) {
   }
 }
 
-function showToast(msg, duration = 2600) {
+function showToast(msg, duration = 2800) {
   const el = document.getElementById("toast");
   if (!el) return;
   el.textContent = msg;
@@ -249,7 +258,7 @@ function showToast(msg, duration = 2600) {
 }
 
 // =========================================================================
-// SVG Helper & Static Map Layers
+// SVG Helper & Soft Pastel Vector Map Layer
 // =========================================================================
 
 function svgEl(tag, attrs = {}) {
@@ -260,30 +269,41 @@ function svgEl(tag, attrs = {}) {
   return el;
 }
 
+const SOFT_BENTO_ZONE_FILLS = {
+  "northern-hillside": "#D7E2DC",
+  "savanna-plains": "#E6DFF0",
+  "hillside-green-loop": "#C8E6C9",
+  "lower-grounds": "#F6E7CB",
+  "aquarium-reptile-sector": "#FADADD",
+  "east-woodland-lawn": "#D9EDCE",
+  "entrance-admin": "#FDE68A",
+  "east-parking": "#FDE68A",
+};
+
 function renderVectorLayer() {
   const g = document.getElementById("layer-vector");
   g.replaceChildren();
 
-  // Outer card frame inside default viewBox
+  // Warm cream canvas base
   g.appendChild(
     svgEl("rect", {
       x: 96,
       y: 188,
       width: 580,
       height: 444,
-      fill: "#dfd7c7",
+      fill: "#FAF6EE",
     })
   );
 
-  // Terrain Zones
+  // Soft Bento Pastel Terrain Zones
   for (const z of VECTOR_LAYERS.zones) {
     g.appendChild(
       svgEl("path", {
         d: z.d,
-        fill: z.fill,
-        stroke: "#8f9a8d",
-        "stroke-width": 0.6,
-        opacity: 0.96,
+        fill: SOFT_BENTO_ZONE_FILLS[z.id] || z.fill,
+        stroke: "#FFFFFF",
+        "stroke-width": 1.1,
+        opacity: 0.98,
       })
     );
   }
@@ -296,7 +316,7 @@ function renderVectorLayer() {
       y1: y,
       x2,
       y2: y,
-      stroke: "#263238",
+      stroke: "#2C2C34",
       "stroke-width": 14,
       "stroke-linecap": "round",
     })
@@ -307,27 +327,28 @@ function renderVectorLayer() {
       y1: y,
       x2: x2 - 12,
       y2: y,
-      stroke: "#cbd5e1",
-      "stroke-width": 1.1,
+      stroke: "#F8FAFC",
+      "stroke-width": 1.2,
       "stroke-dasharray": "10 10",
     })
   );
 
-  // Apies River
+  // Glossy Sky-Blue Apies River Ribbon
   g.appendChild(
     svgEl("path", {
       d: VECTOR_LAYERS.river,
       fill: "none",
-      stroke: "#5da2cb",
+      stroke: "#38BDF8",
       "stroke-width": 18,
       "stroke-linecap": "round",
+      opacity: 0.65,
     })
   );
   g.appendChild(
     svgEl("path", {
       d: VECTOR_LAYERS.river,
       fill: "none",
-      stroke: "#7ec0e3",
+      stroke: "#7DD3FC",
       "stroke-width": 13,
       "stroke-linecap": "round",
     })
@@ -342,14 +363,36 @@ function renderVectorLayer() {
     })
   );
 
-  // Decorative Trees
+  // Soft 3D Clay Canopy Trees
   for (const t of VECTOR_LAYERS.trees) {
-    const tg = svgEl("g", { opacity: 0.72 });
+    const tg = svgEl("g", { opacity: 0.85 });
     tg.appendChild(
-      svgEl("circle", { cx: t.x, cy: t.y, r: t.r, fill: "#6b9952", stroke: "#486b35", "stroke-width": 0.7 })
+      svgEl("circle", {
+        cx: t.x,
+        cy: t.y + 1.5,
+        r: t.r,
+        fill: "#15803D",
+        opacity: 0.16,
+      })
     );
     tg.appendChild(
-      svgEl("circle", { cx: t.x - t.r * 0.25, cy: t.y - t.r * 0.22, r: t.r * 0.55, fill: "#85b568", opacity: 0.65 })
+      svgEl("circle", {
+        cx: t.x,
+        cy: t.y,
+        r: t.r,
+        fill: "#58B368",
+        stroke: "#FFFFFF",
+        "stroke-width": 0.9,
+      })
+    );
+    tg.appendChild(
+      svgEl("circle", {
+        cx: t.x - t.r * 0.26,
+        cy: t.y - t.r * 0.24,
+        r: t.r * 0.52,
+        fill: "#A7F3D0",
+        opacity: 0.68,
+      })
     );
     g.appendChild(tg);
   }
@@ -360,18 +403,18 @@ function renderVectorLayer() {
       svgEl("path", {
         d,
         fill: "none",
-        stroke: "#ffffff",
-        "stroke-width": 5.2,
+        stroke: "#FFFFFF",
+        "stroke-width": 5.6,
         "stroke-linecap": "round",
         "stroke-linejoin": "round",
-        opacity: 0.55,
+        opacity: 0.85,
       })
     );
     g.appendChild(
       svgEl("path", {
         d,
         fill: "none",
-        stroke: "#3b6e8c",
+        stroke: "#2B6CB0",
         "stroke-width": 3.4,
         "stroke-linecap": "round",
         "stroke-linejoin": "round",
@@ -379,16 +422,17 @@ function renderVectorLayer() {
     );
   }
 
-  // Terracotta Pedestrian Paths
+  // Warm Safari Amber-Terracotta Pedestrian Paths
   for (const d of VECTOR_LAYERS.pedestrianPaths) {
     g.appendChild(
       svgEl("path", {
         d,
         fill: "none",
-        stroke: "#d97a43",
-        "stroke-width": 2.4,
+        stroke: "#EA580C",
+        "stroke-width": 2.3,
         "stroke-linecap": "round",
         "stroke-linejoin": "round",
+        opacity: 0.78,
       })
     );
   }
@@ -401,8 +445,9 @@ function renderVectorLayer() {
         y1: b.y1,
         x2: b.x2,
         y2: b.y2,
-        stroke: "#e2e8f0",
-        "stroke-width": 5.5,
+        stroke: "#FFFFFF",
+        "stroke-width": 5.8,
+        "stroke-linecap": "round",
       })
     );
     g.appendChild(
@@ -412,7 +457,7 @@ function renderVectorLayer() {
         x2: b.x2,
         y2: b.y2,
         stroke: "#475569",
-        "stroke-width": 3.2,
+        "stroke-width": 3.1,
         "stroke-dasharray": "3 2",
       })
     );
@@ -426,10 +471,10 @@ function renderVectorLayer() {
       y1: cw.y1,
       x2: cw.x2,
       y2: cw.y2,
-      stroke: "#1f2937",
+      stroke: "#334155",
       "stroke-width": 1.6,
       "stroke-dasharray": "5 4",
-      opacity: 0.72,
+      opacity: 0.65,
     })
   );
 
@@ -439,11 +484,12 @@ function renderVectorLayer() {
       x: lbl.x,
       y: lbl.y,
       "text-anchor": "middle",
+      "font-family": "Outfit, Plus Jakarta Sans, sans-serif",
       "font-size": lbl.size,
       "font-weight": 800,
-      "letter-spacing": "0.06em",
-      fill: lbl.color || "#223026",
-      opacity: lbl.opacity ?? 0.75,
+      "letter-spacing": "0.08em",
+      fill: lbl.color || "#3A3A44",
+      opacity: lbl.opacity ?? 0.72,
     });
     t.textContent = lbl.text;
     g.appendChild(t);
@@ -466,10 +512,10 @@ function renderGridLayer() {
         y1: yMin,
         x2: x,
         y2: yMax,
-        stroke: "#334155",
-        "stroke-width": 0.65,
+        stroke: "#64748B",
+        "stroke-width": 0.6,
         "stroke-dasharray": "3 3",
-        opacity: 0.42,
+        opacity: 0.36,
       })
     );
   }
@@ -480,10 +526,10 @@ function renderGridLayer() {
         y1: y,
         x2: xMax,
         y2: y,
-        stroke: "#334155",
-        "stroke-width": 0.65,
+        stroke: "#64748B",
+        "stroke-width": 0.6,
         "stroke-dasharray": "3 3",
-        opacity: 0.42,
+        opacity: 0.36,
       })
     );
   }
@@ -493,10 +539,11 @@ function renderGridLayer() {
       x: c.x,
       y: yMin - 4,
       "text-anchor": "middle",
+      "font-family": "Outfit, sans-serif",
       "font-size": 8.5,
       "font-weight": 800,
-      fill: "#334155",
-      opacity: 0.78,
+      fill: "#52525B",
+      opacity: 0.85,
     });
     t.textContent = c.label;
     g.appendChild(t);
@@ -507,10 +554,11 @@ function renderGridLayer() {
       x: xMin - 6,
       y: r.y + 3,
       "text-anchor": "middle",
+      "font-family": "Outfit, sans-serif",
       "font-size": 8.5,
       "font-weight": 800,
-      fill: "#334155",
-      opacity: 0.78,
+      fill: "#52525B",
+      opacity: 0.85,
     });
     t.textContent = r.label;
     g.appendChild(t);
@@ -534,7 +582,7 @@ function applyLayerMode(mode) {
     setViewBox(MAP_CONFIG.defaultViewBox);
   } else if (mode === "hybrid") {
     photo.style.opacity = "0.52";
-    vector.style.opacity = "0.48";
+    vector.style.opacity = "0.50";
     grid.style.opacity = "0.9";
     setViewBox(MAP_CONFIG.defaultViewBox);
   } else if (mode === "photo") {
@@ -551,18 +599,25 @@ function applyLayerMode(mode) {
 }
 
 // =========================================================================
-// Dynamic Map Overlays: Routes, Markers, Pins
+// Dynamic Map Overlays: Routes, Step Strip, Markers & 3D Clay Pins
 // =========================================================================
 
 function renderRouteOverlay() {
   const g = document.getElementById("layer-route");
   g.replaceChildren();
 
+  const activeRouteId = state.activeRoute || "none";
   const banner = document.getElementById("route-banner");
   const routeSelect = document.getElementById("route-select-side");
-  if (routeSelect) routeSelect.value = state.activeRoute || "none";
+  if (routeSelect) routeSelect.value = activeRouteId;
 
-  const route = routeById.get(state.activeRoute);
+  document.querySelectorAll(".route-seg-pill").forEach((pill) => {
+    pill.classList.toggle("is-active", pill.dataset.route === activeRouteId);
+  });
+
+  renderRouteStepStrip(activeRouteId);
+
+  const route = routeById.get(activeRouteId);
   if (!route) {
     banner.hidden = true;
     return;
@@ -583,11 +638,11 @@ function renderRouteOverlay() {
     svgEl("polyline", {
       points: pts,
       fill: "none",
-      stroke: "#ffffff",
-      "stroke-width": 4.8,
+      stroke: "#FFFFFF",
+      "stroke-width": 5.2,
       "stroke-linejoin": "round",
       "stroke-linecap": "round",
-      opacity: 0.72,
+      opacity: 0.85,
     })
   );
   g.appendChild(
@@ -595,7 +650,7 @@ function renderRouteOverlay() {
       points: pts,
       fill: "none",
       stroke: route.color,
-      "stroke-width": 2.6,
+      "stroke-width": 2.8,
       "stroke-linejoin": "round",
       "stroke-linecap": "round",
       class: "route-path-animated",
@@ -603,11 +658,54 @@ function renderRouteOverlay() {
   );
 }
 
+function renderRouteStepStrip(activeRouteId) {
+  const strip = document.getElementById("route-step-strip");
+  if (!strip) return;
+  strip.replaceChildren();
+
+  const route = routeById.get(activeRouteId);
+  let orderedPlaces = [];
+
+  if (route) {
+    const seen = new Set();
+    for (const id of route.stops) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const p = placeById.get(id);
+      if (p) orderedPlaces.push(p);
+    }
+  } else {
+    // When route is "none", show closest unvisited stops from current group spot
+    const anchor = placeById.get(state.currentSpotId) || MAP_CONFIG.youAreHere;
+    orderedPlaces = trackablePlaces
+      .filter((p) => !getPlaceState(p.id).visited)
+      .sort((a, b) => Math.hypot(a.x - anchor.x, a.y - anchor.y) - Math.hypot(b.x - anchor.x, b.y - anchor.y))
+      .slice(0, 8);
+  }
+
+  let markedNext = false;
+  orderedPlaces.forEach((p, idx) => {
+    const visited = getPlaceState(p.id).visited;
+    const isNext = !visited && !markedNext;
+    if (isNext) markedNext = true;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `step-chip${visited ? " is-done" : isNext ? " is-next" : ""}`;
+    const prefix = visited ? "✓" : `${idx + 1}.`;
+    btn.textContent = `${prefix} ${p.icon} ${p.shortName}`;
+    btn.addEventListener("click", () => {
+      focusPlaceOnMap(p.id, 250);
+      openPlaceDialog(p.id);
+    });
+    strip.appendChild(btn);
+  });
+}
+
 function renderMarkers() {
   const g = document.getElementById("layer-markers");
   g.replaceChildren();
 
-  // Current group spot marker
   const spot = placeById.get(state.currentSpotId) || MAP_CONFIG.youAreHere;
   if (spot) {
     const grp = svgEl("g");
@@ -618,16 +716,15 @@ function renderMarkers() {
       svgEl("circle", {
         cx: spot.x,
         cy: spot.y,
-        r: 4.5,
-        fill: "#ea580c",
-        stroke: "#ffffff",
-        "stroke-width": 1.6,
+        r: 4.8,
+        fill: "#EA580C",
+        stroke: "#FFFFFF",
+        "stroke-width": 1.8,
       })
     );
     g.appendChild(grp);
   }
 
-  // Optional GPS blue dot
   if (ui.gpsDot && ui.gpsDot.inside) {
     const gps = svgEl("g");
     gps.appendChild(
@@ -635,17 +732,17 @@ function renderMarkers() {
         cx: ui.gpsDot.x,
         cy: ui.gpsDot.y,
         r: 9,
-        fill: "#2563eb",
-        opacity: 0.22,
+        fill: "#2563EB",
+        opacity: 0.24,
       })
     );
     gps.appendChild(
       svgEl("circle", {
         cx: ui.gpsDot.x,
         cy: ui.gpsDot.y,
-        r: 4.5,
-        fill: "#2563eb",
-        stroke: "#ffffff",
+        r: 4.6,
+        fill: "#2563EB",
+        stroke: "#FFFFFF",
         "stroke-width": 1.8,
       })
     );
@@ -698,34 +795,45 @@ function renderPins() {
     });
 
     const body = svgEl("g", { class: "pin-body", filter: "url(#pin-shadow)" });
-    const radius = p.category === "facilities" ? 7.2 : 9.2;
+    const radius = p.category === "facilities" ? 7.4 : 9.6;
 
+    // Base 3D Clay Cushion Circle
     body.appendChild(
       svgEl("circle", {
         class: "pin-ring",
         cx: 0,
         cy: 0,
         r: radius,
-        fill: ps.visited ? "#15803d" : cat.color,
-        stroke: ps.starred ? "#f59e0b" : "#ffffff",
-        "stroke-width": ps.starred ? 2.4 : 1.7,
+        fill: ps.visited ? "#22C55E" : cat.color,
+        stroke: ps.starred ? "#F59E0B" : "#FFFFFF",
+        "stroke-width": ps.starred ? 2.5 : 1.8,
+      })
+    );
+
+    // 3D Clay Specular Dome Sheen Overlay
+    body.appendChild(
+      svgEl("circle", {
+        cx: 0,
+        cy: 0,
+        r: radius - 0.8,
+        fill: "url(#pin-clay-sheen)",
+        "pointer-events": "none",
       })
     );
 
     const iconText = svgEl("text", {
       x: 0,
-      y: p.category === "facilities" ? 2.8 : 3.2,
+      y: p.category === "facilities" ? 2.8 : 3.3,
       "text-anchor": "middle",
-      "font-size": p.category === "facilities" ? 7.6 : 9.2,
+      "font-size": p.category === "facilities" ? 7.6 : 9.4,
     });
     iconText.textContent = p.icon;
     body.appendChild(iconText);
 
-    // Visited check badge
     if (ps.visited) {
       const badge = svgEl("g", { transform: `translate(${radius * 0.72}, ${-radius * 0.72})` });
       badge.appendChild(
-        svgEl("circle", { cx: 0, cy: 0, r: 4.3, fill: "#22c55e", stroke: "#ffffff", "stroke-width": 1.1 })
+        svgEl("circle", { cx: 0, cy: 0, r: 4.5, fill: "#FFFFFF", stroke: "#22C55E", "stroke-width": 1.3 })
       );
       const tick = svgEl("text", {
         x: 0,
@@ -733,7 +841,7 @@ function renderPins() {
         "text-anchor": "middle",
         "font-size": 6.4,
         "font-weight": 900,
-        fill: "#ffffff",
+        fill: "#16A34A",
       });
       tick.textContent = "✓";
       badge.appendChild(tick);
@@ -741,14 +849,14 @@ function renderPins() {
     } else if (ps.starred) {
       const badge = svgEl("g", { transform: `translate(${radius * 0.72}, ${-radius * 0.72})` });
       badge.appendChild(
-        svgEl("circle", { cx: 0, cy: 0, r: 4.3, fill: "#f59e0b", stroke: "#ffffff", "stroke-width": 1.1 })
+        svgEl("circle", { cx: 0, cy: 0, r: 4.5, fill: "#F59E0B", stroke: "#FFFFFF", "stroke-width": 1.2 })
       );
       const star = svgEl("text", {
         x: 0,
         y: 2.2,
         "text-anchor": "middle",
         "font-size": 5.8,
-        fill: "#ffffff",
+        fill: "#FFFFFF",
       });
       star.textContent = "★";
       badge.appendChild(star);
@@ -768,7 +876,7 @@ function renderPins() {
       const lbl = svgEl("text", {
         class: "pin-label",
         x: 0,
-        y: radius + 7.5,
+        y: radius + 7.8,
         "text-anchor": "middle",
       });
       lbl.textContent = p.shortName;
@@ -874,7 +982,7 @@ function focusPlaceOnMap(placeId, zoomW = 250) {
 }
 
 stage.addEventListener("pointerdown", (e) => {
-  if (e.target.closest(".map-layers, .map-controls, .map-legend-wrap, .route-banner")) return;
+  if (e.target.closest(".map-controls, .map-legend-wrap, .route-banner")) return;
   activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   panState.moved = false;
 
@@ -951,8 +1059,16 @@ stage.addEventListener(
 );
 
 // =========================================================================
-// Sidebar Views: Progress, Checklist, Species Bingo, Timeline, Info
+// Bento KPI Metrics, Checklist, Species Bingo, Timeline & Guide
 // =========================================================================
+
+function hydrateStaticClaySlots() {
+  document.querySelectorAll("[data-clay-icon]").forEach((slot) => {
+    const kind = slot.dataset.clayIcon || "amber";
+    const size = Number(slot.dataset.claySize || 42);
+    slot.innerHTML = renderClayBadgeSvg(kind, size);
+  });
+}
 
 function renderHeaderProgress() {
   const visitedCount = trackablePlaces.filter((p) => getPlaceState(p.id).visited).length;
@@ -968,7 +1084,29 @@ function renderHeaderProgress() {
   document.getElementById("header-species-count").textContent = `${spottedCount} species`;
   document.getElementById("trip-subtitle").textContent = ui.readOnlySnapshot
     ? `Snapshot · ${state.tripName}`
-    : state.tripName;
+    : `${state.tripName} · 232 Boom St`;
+
+  // Populate Asymmetric Bento KPI Callout Numerals
+  const vNum = document.getElementById("bento-visited-num");
+  if (vNum) vNum.textContent = String(visitedCount);
+  const vTot = document.getElementById("bento-visited-total");
+  if (vTot) vTot.textContent = `/ ${total}`;
+  const pctPill = document.getElementById("kpi-pct-pill");
+  if (pctPill) pctPill.textContent = `✓ ${pct}%`;
+
+  const sNum = document.getElementById("bento-species-num");
+  if (sNum) sNum.textContent = String(spottedCount);
+  const sTot = document.getElementById("bento-species-total");
+  if (sTot) sTot.textContent = `/ ${KEY_SPECIES.length}`;
+
+  const verText = document.getElementById("bento-verified-text");
+  if (verText) {
+    verText.textContent = ui.tripCode
+      ? `Live · ${ui.tripCode}`
+      : visitedCount > 0
+      ? `${pct}% Explored`
+      : "Offline Ready";
+  }
 }
 
 function renderChecklist() {
@@ -993,7 +1131,7 @@ function renderChecklist() {
     const empty = document.createElement("p");
     empty.className = "muted-small";
     empty.style.padding = "1rem";
-    empty.textContent = "No exhibits match your filter.";
+    empty.textContent = "No exhibits match your current filter.";
     container.appendChild(empty);
     return;
   }
@@ -1019,18 +1157,25 @@ function renderChecklist() {
       if (next) showToast(`Visited ${p.shortName}! ✓`);
     });
 
-    const icon = document.createElement("span");
-    icon.className = "pr-icon";
-    icon.textContent = p.icon;
+    const clayIcon = document.createElement("div");
+    clayIcon.className = "pr-clay-icon";
+    clayIcon.innerHTML = renderClayBadgeSvg(p.category, 38, p.icon);
 
     const body = document.createElement("div");
     body.className = "pr-body";
     const title = document.createElement("div");
     title.className = "pr-title";
     title.textContent = p.name;
+
     const meta = document.createElement("div");
     meta.className = "pr-meta";
-    meta.textContent = `Grid ${p.grid} · ${CATEGORIES[p.category]?.short || ""}${p.flatAccessible ? " · Flat" : " · Hill"}`;
+    const gridChip = document.createElement("span");
+    gridChip.className = "pr-grid-pill";
+    gridChip.textContent = p.grid;
+    const catText = document.createElement("span");
+    catText.textContent = `${CATEGORIES[p.category]?.short || ""} · ${p.flatAccessible ? "Flat" : "Hill"}`;
+    meta.append(gridChip, catText);
+
     body.append(title, meta);
 
     const starBtn = document.createElement("button");
@@ -1043,7 +1188,7 @@ function renderChecklist() {
       updatePlaceState(p.id, { starred: !ps.starred });
     });
 
-    row.append(checkBtn, icon, body, starBtn);
+    row.append(checkBtn, clayIcon, body, starBtn);
     row.addEventListener("click", () => {
       focusPlaceOnMap(p.id, 270);
       openPlaceDialog(p.id);
@@ -1058,7 +1203,7 @@ function renderSpeciesBingo() {
 
   const total = KEY_SPECIES.length;
   const spotted = KEY_SPECIES.filter((s) => state.species[s.id]?.spotted).length;
-  document.getElementById("species-summary-text").textContent = `${spotted} / ${total} spotted`;
+  document.getElementById("species-summary-text").textContent = `✓ ${spotted} / ${total} spotted`;
   const prog = document.getElementById("species-progress");
   prog.max = total;
   prog.value = spotted;
@@ -1075,7 +1220,7 @@ function renderSpeciesBingo() {
     const hdr = document.createElement("div");
     hdr.className = "species-group-hdr";
     const groupDone = items.filter((i) => state.species[i.id]?.spotted).length;
-    hdr.textContent = `${group} (${groupDone}/${items.length})`;
+    hdr.textContent = `${group} · ${groupDone}/${items.length}`;
     list.appendChild(hdr);
 
     for (const s of items) {
@@ -1101,7 +1246,7 @@ function renderSpeciesBingo() {
       const mapBtn = document.createElement("button");
       mapBtn.type = "button";
       mapBtn.className = "species-map-btn";
-      mapBtn.textContent = "Map";
+      mapBtn.textContent = "Map ↗";
       mapBtn.addEventListener("click", () => focusPlaceOnMap(s.placeId, 240));
 
       row.append(label, mapBtn);
@@ -1134,7 +1279,7 @@ function renderTimeline() {
   for (const m of state.moments || []) {
     entries.push({
       time: m.time,
-      title: `📝 ${m.text}`,
+      title: `✨ ${m.text}`,
       note: "",
     });
   }
@@ -1210,7 +1355,7 @@ function renderAllDynamic() {
 }
 
 // =========================================================================
-// Native Modal Dialogs + closedby="any" Fallback
+// Frosted Glass Modal Dialogs + closedby="any" Fallback
 // =========================================================================
 
 if (!("closedBy" in HTMLDialogElement.prototype)) {
@@ -1242,24 +1387,26 @@ function openPlaceDialog(placeId) {
   const ps = getPlaceState(placeId);
   const dialog = document.getElementById("place-dialog");
 
-  document.getElementById("pd-icon").textContent = p.icon;
+  const clayWrap = document.getElementById("pd-clay-wrap");
+  if (clayWrap) {
+    clayWrap.innerHTML = renderClayBadgeSvg(p.category, 54, p.icon);
+  }
   document.getElementById("pd-grid").textContent = `Grid ${p.grid}`;
   document.getElementById("pd-access").textContent = p.flatAccessible ? "Flat / Stroller OK" : "Hillside / Cart Loop";
   document.getElementById("pd-title").textContent = p.name;
   document.getElementById("pd-summary").textContent = p.summary;
-  document.getElementById("pd-tip").textContent = `Tip: ${p.tip}`;
+  document.getElementById("pd-tip").textContent = `💡 ${p.tip}`;
 
   const syncButtons = () => {
     const cur = getPlaceState(placeId);
     const vBtn = document.getElementById("pd-toggle-visited");
-    vBtn.textContent = cur.visited ? "Visited ✓ (Undo)" : "Mark Visited ✓";
-    vBtn.className = cur.visited ? "btn btn-secondary btn-lg" : "btn btn-primary btn-lg";
+    vBtn.textContent = cur.visited ? "✓ Visited (Undo)" : "Mark Visited ✓";
+    vBtn.className = cur.visited ? "btn btn-white-pill btn-lg" : "btn btn-primary btn-lg";
     const sBtn = document.getElementById("pd-toggle-star");
     sBtn.textContent = cur.starred ? "★ Must-See" : "☆ Must-See";
   };
   syncButtons();
 
-  // Species chips
   const spWrap = document.getElementById("pd-species-wrap");
   const spChips = document.getElementById("pd-species-chips");
   spChips.replaceChildren();
@@ -1267,7 +1414,7 @@ function openPlaceDialog(placeId) {
     spWrap.hidden = false;
     for (const sp of p.speciesList) {
       const chip = document.createElement("span");
-      chip.className = "badge badge-subtle";
+      chip.className = "floating-tag";
       chip.textContent = sp;
       spChips.appendChild(chip);
     }
@@ -1275,7 +1422,6 @@ function openPlaceDialog(placeId) {
     spWrap.hidden = true;
   }
 
-  // Sighting status tags
   const tagsBox = document.getElementById("pd-tags");
   tagsBox.replaceChildren();
   for (const tag of SIGHTING_TAGS) {
@@ -1295,7 +1441,6 @@ function openPlaceDialog(placeId) {
     tagsBox.appendChild(btn);
   }
 
-  // Star rating picker
   const starsBox = document.getElementById("pd-stars");
   const drawStars = () => {
     const rating = getPlaceState(placeId).rating || 0;
@@ -1315,7 +1460,6 @@ function openPlaceDialog(placeId) {
   };
   drawStars();
 
-  // Note field
   const noteInput = document.getElementById("pd-note");
   noteInput.value = ps.note || "";
   noteInput.oninput = () => {
@@ -1325,7 +1469,6 @@ function openPlaceDialog(placeId) {
     }, 280);
   };
 
-  // Nearby unvisited + closest toilet + closest food
   const nearbyBox = document.getElementById("pd-nearby");
   nearbyBox.replaceChildren();
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -1385,6 +1528,7 @@ function openPlaceDialog(placeId) {
     state.metaUpdatedAt = Date.now();
     saveState(true);
     renderMarkers();
+    renderRouteOverlay();
     showToast(`Group location set to ${p.shortName} 📍`);
     dialog.close();
   };
@@ -1429,15 +1573,15 @@ function updateSyncUi() {
     dot.classList.add("is-live");
     label.textContent = ui.tripCode;
     box.classList.add("is-live");
-    heading.textContent = `Live Sync Active — ${ui.tripCode}`;
+    heading.textContent = `✓ Live Sync Active — ${ui.tripCode}`;
     detail.textContent = ui.lastSyncedAt
-      ? `Last synced ${formatTimeShort(ui.lastSyncedAt)} · merges automatically across phones.`
+      ? `Synced ${formatTimeShort(ui.lastSyncedAt)} · merges automatically across phones.`
       : "Connecting to cloud trip room…";
     activeControls.hidden = false;
     document.getElementById("sync-share-url").value = getShareUrlForCode(ui.tripCode);
   } else {
     dot.classList.remove("is-live");
-    label.textContent = "Sync";
+    label.textContent = "Family Sync";
     box.classList.remove("is-live");
     heading.textContent = "Local Only (Not Syncing)";
     detail.textContent = "Create or join a trip code below to share live with family.";
@@ -1499,6 +1643,7 @@ function connectTripCode(code) {
   window.history.replaceState({}, "", url.toString());
 
   updateSyncUi();
+  renderHeaderProgress();
   syncWithServer(true);
 
   clearInterval(ui.pollTimer);
@@ -1507,7 +1652,7 @@ function connectTripCode(code) {
       syncWithServer(false);
     }
   }, 12000);
-  showToast(`Connected to trip ${clean}!`);
+  showToast(`Connected to trip ${clean}! ✨`);
 }
 
 function disconnectTripCode() {
@@ -1523,11 +1668,12 @@ function disconnectTripCode() {
   url.searchParams.delete("trip");
   window.history.replaceState({}, "", url.toString());
   updateSyncUi();
+  renderHeaderProgress();
   showToast("Switched back to local-only mode.");
 }
 
 // =========================================================================
-// Golf Cart Return Countdown Timer (persistent in localStorage)
+// Golf Cart Return Countdown Timer (synced with Bento KPI Mini Pill)
 // =========================================================================
 
 let timerEnd = Number(localStorage.getItem(TIMER_KEY) || 0);
@@ -1537,12 +1683,16 @@ function tickTimer() {
   const badge = document.getElementById("timer-badge");
   const card = document.getElementById("timer-card");
   const hint = document.getElementById("timer-hint");
+  const miniPill = document.getElementById("bento-cart-pill");
+  const miniTime = document.getElementById("bento-cart-time");
 
   if (!timerEnd) {
     display.textContent = "00:00";
     badge.textContent = "Idle";
     card.classList.remove("is-warning");
     hint.textContent = "Start a countdown when you pick up your cart at Main Entrance (C2).";
+    if (miniPill) miniPill.classList.remove("is-running");
+    if (miniTime) miniTime.textContent = "Timer";
     return;
   }
 
@@ -1552,20 +1702,25 @@ function tickTimer() {
     badge.textContent = "Return Now!";
     card.classList.add("is-warning");
     hint.textContent = "Time's up! Head back to Boom St Main Entrance (C2) to avoid overtime charges.";
+    if (miniPill) miniPill.classList.add("is-running");
+    if (miniTime) miniTime.textContent = "Due!";
     return;
   }
 
   const totalSec = Math.ceil(remainingMs / 1000);
   const mins = Math.floor(totalSec / 60);
   const secs = totalSec % 60;
-  display.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  const formatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  display.textContent = formatted;
+  if (miniPill) miniPill.classList.add("is-running");
+  if (miniTime) miniTime.textContent = formatted;
 
   if (mins < 15) {
     badge.textContent = "Head Back Soon";
     card.classList.add("is-warning");
     hint.textContent = "Less than 15 minutes left before golf cart return.";
   } else {
-    badge.textContent = "Running";
+    badge.textContent = "✓ Active";
     card.classList.remove("is-warning");
     hint.textContent = `Due back around ${new Date(timerEnd).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} at Main Entrance (C2).`;
   }
@@ -1574,7 +1729,7 @@ function tickTimer() {
 setInterval(tickTimer, 1000);
 
 // =========================================================================
-// Day Recap Postcard Canvas Generator
+// Soft Bento Day Recap Postcard Canvas Generator
 // =========================================================================
 
 function drawRecapCard() {
@@ -1583,80 +1738,100 @@ function drawRecapCard() {
   const W = canvas.width;
   const H = canvas.height;
 
-  // Warm savanna background
-  const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, "#1b4332");
-  grad.addColorStop(0.28, "#2d6a4f");
-  grad.addColorStop(0.281, "#f6f1e7");
-  grad.addColorStop(1, "#e9dfc9");
-  ctx.fillStyle = grad;
+  // Crisp pure white Soft Bento background with subtle warm amber radial aura
+  ctx.fillStyle = "#FFFFFF";
   ctx.fillRect(0, 0, W, H);
 
-  // Title header
-  ctx.fillStyle = "#ffd166";
-  ctx.font = "800 32px system-ui, sans-serif";
-  ctx.fillText("NATIONAL ZOOLOGICAL GARDEN · PRETORIA", 70, 96);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "900 66px system-ui, sans-serif";
-  ctx.fillText(state.tripName.slice(0, 26), 70, 178);
-  ctx.fillStyle = "#d8f3e5";
-  ctx.font = "600 30px system-ui, sans-serif";
-  ctx.fillText(state.tripDate || new Date().toISOString().slice(0, 10), 70, 232);
+  const aura = ctx.createRadialGradient(180, 120, 40, 260, 180, 760);
+  aura.addColorStop(0, "rgba(245, 158, 11, 0.13)");
+  aura.addColorStop(1, "rgba(255, 255, 255, 0)");
+  ctx.fillStyle = aura;
+  ctx.fillRect(0, 0, W, H);
 
-  // KPI cards
+  // Semantic Emerald Validation Pill at top
+  ctx.fillStyle = "#ECFDF5";
+  ctx.beginPath();
+  ctx.roundRect(70, 62, 460, 50, 25);
+  ctx.fill();
+  ctx.fillStyle = "#15803D";
+  ctx.font = "800 23px 'Plus Jakarta Sans', system-ui, sans-serif";
+  ctx.fillText("● PRETORIA ZOO · SAFARI DAY RECAP", 94, 95);
+
+  // Bold Tight-Tracked Hero Title & Date
+  ctx.fillStyle = "#1C1C1E";
+  ctx.font = "900 64px 'Outfit', system-ui, sans-serif";
+  ctx.fillText(state.tripName.slice(0, 26), 70, 184);
+  ctx.fillStyle = "#7A7A85";
+  ctx.font = "600 28px 'Plus Jakarta Sans', system-ui, sans-serif";
+  ctx.fillText(`${state.tripDate || new Date().toISOString().slice(0, 10)} · 232 Boom Street`, 70, 232);
+
+  // 3 Soft Bento Metric Cards
   const visitedList = trackablePlaces.filter((p) => getPlaceState(p.id).visited);
   const spottedList = KEY_SPECIES.filter((s) => state.species[s.id]?.spotted);
   const stats = [
-    { label: "EXHIBITS", value: `${visitedList.length}/${trackablePlaces.length}` },
-    { label: "SPECIES SPOTTED", value: `${spottedList.length}/${KEY_SPECIES.length}` },
-    { label: "MOMENTS", value: `${(state.moments || []).length}` },
+    { label: "Exhibits Explored", value: `${visitedList.length}`, sub: `/ ${trackablePlaces.length}` },
+    { label: "Species Spotted", value: `${spottedList.length}`, sub: `/ ${KEY_SPECIES.length}` },
+    { label: "Safari Moments", value: `${(state.moments || []).length}`, sub: "logged" },
   ];
 
   stats.forEach((st, i) => {
-    const bx = 70 + i * 320;
-    ctx.fillStyle = "#ffffff";
+    const bx = 70 + i * 322;
+    ctx.fillStyle = "#FFF9F2";
+    ctx.strokeStyle = "rgba(232, 89, 12, 0.16)";
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(bx, 315, 296, 150, 24);
+    ctx.roundRect(bx, 276, 296, 162, 32);
     ctx.fill();
-    ctx.fillStyle = "#1f7a4c";
-    ctx.font = "900 58px system-ui, sans-serif";
-    ctx.fillText(st.value, bx + 28, 392);
-    ctx.fillStyle = "#54635a";
-    ctx.font = "700 22px system-ui, sans-serif";
-    ctx.fillText(st.label, bx + 28, 434);
+    ctx.stroke();
+
+    ctx.fillStyle = "#E8590C";
+    ctx.font = "900 62px 'Outfit', system-ui, sans-serif";
+    ctx.fillText(st.value, bx + 30, 358);
+    const numW = ctx.measureText(st.value).width;
+    ctx.fillStyle = "#7A7A85";
+    ctx.font = "700 28px 'Outfit', system-ui, sans-serif";
+    ctx.fillText(st.sub, bx + 38 + numW, 358);
+
+    ctx.fillStyle = "#585864";
+    ctx.font = "700 23px 'Plus Jakarta Sans', system-ui, sans-serif";
+    ctx.fillText(st.label, bx + 30, 404);
   });
 
-  // Mini route map preview
-  ctx.fillStyle = "#d8e3cd";
+  // Soft Bento Map Showcase Card
+  ctx.fillStyle = "#FAF6EE";
+  ctx.strokeStyle = "rgba(232, 89, 12, 0.16)";
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(70, 505, W - 140, 410, 28);
+  ctx.roundRect(70, 474, W - 140, 420, 36);
   ctx.fill();
+  ctx.stroke();
+
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(70, 505, W - 140, 410, 28);
+  ctx.roundRect(70, 474, W - 140, 420, 36);
   ctx.clip();
 
   const sx = (x) => 70 + ((x - 96) / 580) * (W - 140);
-  const sy = (y) => 505 + ((y - 188) / 444) * 410;
+  const sy = (y) => 474 + ((y - 188) / 444) * 420;
 
-  // River ribbon
-  ctx.strokeStyle = "#7ec0e3";
-  ctx.lineWidth = 22;
+  // Apies River ribbon
+  ctx.strokeStyle = "#7DD3FC";
+  ctx.lineWidth = 24;
+  ctx.lineCap = "round";
   ctx.beginPath();
   ctx.moveTo(sx(107), sy(364));
   ctx.bezierCurveTo(sx(240), sy(368), sx(410), sy(380), sx(665), sy(402));
   ctx.stroke();
 
-  // Plotted visited path
   const ordered = visitedList
     .map((p) => ({ p, t: new Date(getPlaceState(p.id).visitedAt || 0).getTime() }))
     .sort((a, b) => a.t - b.t)
     .map((x) => x.p);
 
   if (ordered.length > 1) {
-    ctx.strokeStyle = "#ea580c";
+    ctx.strokeStyle = "#E8590C";
     ctx.lineWidth = 6;
-    ctx.setLineDash([12, 8]);
+    ctx.setLineDash([12, 10]);
     ctx.beginPath();
     ordered.forEach((p, idx) => {
       if (idx === 0) ctx.moveTo(sx(p.x), sy(p.y));
@@ -1668,47 +1843,46 @@ function drawRecapCard() {
 
   for (const p of PLACES) {
     const visited = getPlaceState(p.id).visited;
-    ctx.fillStyle = visited ? "#15803d" : "rgba(30,41,35,0.22)";
+    ctx.fillStyle = visited ? "#22C55E" : "rgba(28, 28, 30, 0.16)";
     ctx.beginPath();
-    ctx.arc(sx(p.x), sy(p.y), visited ? 11 : 6, 0, Math.PI * 2);
+    ctx.arc(sx(p.x), sy(p.y), visited ? 12 : 6, 0, Math.PI * 2);
     ctx.fill();
     if (visited) {
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 3.5;
       ctx.stroke();
     }
   }
   ctx.restore();
 
-  // Top Highlights List
-  ctx.fillStyle = "#1e2923";
-  ctx.font = "800 32px system-ui, sans-serif";
-  ctx.fillText("Top Highlights", 70, 976);
+  // Top Highlights Section
+  ctx.fillStyle = "#1C1C1E";
+  ctx.font = "800 34px 'Outfit', system-ui, sans-serif";
+  ctx.fillText("Favorite Sightings", 70, 956);
 
   const rated = visitedList
     .map((p) => ({ p, ps: getPlaceState(p.id) }))
     .sort((a, b) => (b.ps.rating || 0) - (a.ps.rating || 0))
     .slice(0, 5);
 
-  ctx.font = "600 27px system-ui, sans-serif";
+  ctx.font = "600 26px 'Plus Jakarta Sans', system-ui, sans-serif";
   if (rated.length === 0) {
-    ctx.fillStyle = "#54635a";
-    ctx.fillText("Check in at exhibits on the map to build your day highlights!", 70, 1028);
+    ctx.fillStyle = "#7A7A85";
+    ctx.fillText("Tap 3D pins on the map to check in and build your safari story!", 70, 1010);
   } else {
     rated.forEach(({ p, ps }, i) => {
-      const y = 1030 + i * 48;
-      ctx.fillStyle = "#1e2923";
+      const y = 1010 + i * 50;
+      ctx.fillStyle = "#1C1C1E";
       const stars = ps.rating ? ` ${"★".repeat(ps.rating)}` : "";
       const note = ps.note ? ` — ${ps.note.slice(0, 32)}` : "";
       ctx.fillText(`${p.icon} ${p.shortName}${stars}${note}`, 70, y);
     });
   }
 
-  // Footer
-  ctx.fillStyle = "#54635a";
-  ctx.font = "600 24px system-ui, sans-serif";
+  ctx.fillStyle = "#7A7A85";
+  ctx.font = "600 23px 'Plus Jakarta Sans', system-ui, sans-serif";
   const hostPath = `${window.location.host}${window.location.pathname}`.replace(/\/$/, "");
-  ctx.fillText(`Made with Pretoria Zoo Day Tracker · ${hostPath}`, 70, H - 56);
+  ctx.fillText(`Pretoria Zoo Day Tracker · ${hostPath}`, 70, H - 54);
 }
 
 function buildWhatsAppSummary() {
@@ -1737,12 +1911,13 @@ function buildWhatsAppSummary() {
 
 function applyTheme(mode) {
   const root = document.documentElement;
-  if (mode === "light") {
-    root.dataset.theme = "light";
-  } else if (mode === "dark") {
+  const btn = document.getElementById("btn-theme");
+  if (mode === "dark") {
     root.dataset.theme = "dark";
+    if (btn) btn.textContent = "🌙";
   } else {
     delete root.dataset.theme;
+    if (btn) btn.textContent = "☀️";
   }
   try {
     localStorage.setItem(THEME_KEY, mode);
@@ -1759,7 +1934,6 @@ function switchTab(tab) {
   document.querySelectorAll(".mnav-btn").forEach((b) => {
     b.classList.toggle("is-active", b.dataset.tab === tab);
   });
-  // Desktop sidebar never hides map, so map tab keeps last sidebar tab active
   if (tab !== "map") {
     document.querySelectorAll(".tab-btn").forEach((b) => {
       b.classList.toggle("is-active", b.dataset.tab === tab);
@@ -1775,15 +1949,30 @@ function switchTab(tab) {
 // =========================================================================
 
 function bindEvents() {
-  // Desktop & Mobile Tabs
   document.querySelectorAll(".tab-btn, .mnav-btn").forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
 
-  // Layer Switcher
   document.querySelectorAll(".layer-btn").forEach((btn) => {
     btn.addEventListener("click", () => applyLayerMode(btn.dataset.layer));
   });
+
+  // Peeking 3D Clay Lion Ranger Mascot micro-interaction
+  const mascotBtn = document.getElementById("btn-mascot");
+  if (mascotBtn) {
+    mascotBtn.addEventListener("click", () => {
+      showToast(LEO_TIPS[leoTipIdx % LEO_TIPS.length], 3600);
+      leoTipIdx += 1;
+    });
+  }
+
+  // Bento KPI Mini Cart Pill shortcut
+  const miniCartBtn = document.getElementById("bento-cart-pill");
+  if (miniCartBtn) {
+    miniCartBtn.addEventListener("click", () => {
+      switchTab("timeline");
+    });
+  }
 
   // Category Chips
   document.getElementById("category-chips").addEventListener("click", (e) => {
@@ -1818,19 +2007,26 @@ function bindEvents() {
     renderSpeciesBingo();
   });
 
-  // Route selector
-  document.getElementById("route-select-side").addEventListener("change", (e) => {
-    state.activeRoute = e.target.value;
+  // Route Segmented Pill Strip + Select Sync
+  const setRoute = (routeId) => {
+    state.activeRoute = routeId;
     state.metaUpdatedAt = Date.now();
     saveState(true);
     renderRouteOverlay();
+  };
+
+  document.getElementById("route-pill-strip").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-route]");
+    if (!btn) return;
+    setRoute(btn.dataset.route);
+  });
+
+  document.getElementById("route-select-side").addEventListener("change", (e) => {
+    setRoute(e.target.value);
   });
 
   document.getElementById("btn-route-clear").addEventListener("click", () => {
-    state.activeRoute = "none";
-    state.metaUpdatedAt = Date.now();
-    saveState(true);
-    renderRouteOverlay();
+    setRoute("none");
   });
 
   // Zoom / Fit / You Are Here / GPS
@@ -1884,12 +2080,12 @@ function bindEvents() {
     e.currentTarget.setAttribute("aria-expanded", String(willShow));
   });
 
-  // Theme cycle: auto -> light -> dark -> auto
+  // Day Bento (Light default) <-> Night Glass Bento
   document.getElementById("btn-theme").addEventListener("click", () => {
-    const cur = localStorage.getItem(THEME_KEY) || "auto";
-    const next = cur === "auto" ? "light" : cur === "light" ? "dark" : "auto";
+    const cur = localStorage.getItem(THEME_KEY) || "light";
+    const next = cur === "light" ? "dark" : "light";
     applyTheme(next);
-    showToast(`Theme: ${next}`);
+    showToast(next === "light" ? "Soft White Bento ☀️" : "Night Glass Bento 🌙");
   });
 
   // Golf Cart Timer Buttons
@@ -1900,7 +2096,7 @@ function bindEvents() {
       localStorage.setItem(TIMER_KEY, String(timerEnd));
       tickTimer();
       addMoment(`Started ${mins}-minute golf cart countdown`);
-      showToast(`Cart timer set for ${mins} mins!`);
+      showToast(`Cart timer set for ${mins} mins! 🛺`);
     });
   });
   document.getElementById("btn-timer-stop").addEventListener("click", () => {
@@ -1916,13 +2112,13 @@ function bindEvents() {
     if (!input.value.trim()) return;
     addMoment(input.value);
     input.value = "";
-    showToast("Moment logged!");
+    showToast("Safari moment logged! ✨");
   });
 
   document.querySelectorAll("[data-quick-moment]").forEach((btn) => {
     btn.addEventListener("click", () => {
       addMoment(btn.dataset.quickMoment);
-      showToast("Moment logged!");
+      showToast("Safari moment logged! ✨");
     });
   });
 
@@ -2028,7 +2224,7 @@ function bindEvents() {
     state.metaUpdatedAt = Date.now();
     saveState(true);
     renderAllDynamic();
-    showToast("Fresh day started!");
+    showToast("Fresh safari day started!");
   });
 }
 
@@ -2042,7 +2238,8 @@ async function copyText(text, successMsg) {
 }
 
 function init() {
-  applyTheme(localStorage.getItem(THEME_KEY) || "auto");
+  applyTheme(localStorage.getItem(THEME_KEY) || "light");
+  hydrateStaticClaySlots();
   renderVectorLayer();
   renderGridLayer();
   renderStaticInfo();
@@ -2051,7 +2248,6 @@ function init() {
   renderAllDynamic();
   tickTimer();
 
-  // Auto-join trip from URL ?trip=CODE or last used code
   const params = new URLSearchParams(window.location.search);
   const urlCode = params.get("trip");
   const savedCode = localStorage.getItem(TRIP_CODE_KEY);
@@ -2059,7 +2255,6 @@ function init() {
     connectTripCode(urlCode || savedCode);
   }
 
-  // Register offline Service Worker
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
